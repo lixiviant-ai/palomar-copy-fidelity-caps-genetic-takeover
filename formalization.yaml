@@ -1,0 +1,504 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Copy Fidelity Caps Genetic Takeover When a Template's Errors Can Replace It"
+  description: >-
+    In the two-position model of Cairns-Smith's genetic takeover problem from
+    Theorem 5 of From Chemical Heredity to Genetic Templates, how often can a
+    template displace compositional heredity if its own erroneous copies can
+    replace it? The probability that the master template takes both positions
+    first is at most its copy fidelity q, however fast it copies. Lean proves
+    this bound for finite compositional chains satisfying the first-step
+    inequalities and for the long-template formulas. It also proves sharpness
+    of the bound, the limiting critical fidelity for neutral mutants, and
+    exact throughput windows in which removing protection helps the master.
+    For larger reactors, the formalization gives growth-rate comparisons for
+    defective copies, a finite-population ceiling for dominated birth-death
+    chains, and bounds on the master's share. It also checks how aborting
+    erroneous copies changes growth rates and how much monomer those copies
+    sequester. The paper derives the formulas from the stochastic and fluid
+    models.
+  authors:
+    - "Michael Mislan"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Michael Mislan"
+
+classification:
+  arxiv: ["q-bio.PE", "math.PR"]
+  msc2020: ["92D15", "60J85", "60J80", "92D25", "68V20"]
+
+sources:
+  - title: "Copy Fidelity Caps Genetic Takeover When a Template's Errors Can Replace It"
+    authors:
+      - "Michael Mislan"
+    type: original-proof
+    relationship: other
+    location: "Accompanying paper of the same title (Paper II), Sections 3 to 6 and 9 and Appendices A to H; paper/ in this repository"
+    note: >-
+      The results and their proofs are first presented by this repository and
+      the accompanying paper. The paper marks each statement as formalized
+      (with its Lean name) or conventional. The reductions of the stochastic
+      and fluid models to the formulas defined here are conventional and are
+      not formalized.
+  - title: "From Chemical Heredity to Genetic Templates"
+    authors:
+      - "Michael Mislan"
+    type: other
+    id: "https://hexagonmath.org/2612.00580v1"
+    location: "Paper I of the series, Hexagon 2612.00580v1 (2026), Theorems 1, 2 and 5 and Appendix F"
+    relationship: background
+    note: >-
+      Source of the two-position race, the compositional chemistry, the
+      polarized ray and the benchmark parameters used in Theorem 11. Its
+      results are used as hypotheses here, not re-proved.
+  - title: "Selforganization of matter and the evolution of biological macromolecules"
+    authors:
+      - "Manfred Eigen"
+    type: article
+    id: "https://doi.org/10.1007/BF00623322"
+    location: "Naturwissenschaften 58, 465-523 (1971)"
+    relationship: background
+    note: "Source of the error threshold 1/sigma recovered by qcat_one. Not formalized."
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-06-000017&version=1"
+    relationship: builds-on
+    note: >-
+      Formalization of Paper I. The present package does not import it; the
+      results of Paper I used here enter as hypotheses.
+
+status:
+  scope: >-
+    Formalized: every formula-level statement of Theorems 2, 3 and 4 (the
+    long-template laws, the fidelity floor, the throughput windows), the rate
+    comparisons and branching equations of Theorem 6, the error threshold at
+    length k, Theorem 7(i)-(iii) and (v), Theorem 8 (the ceiling as the value
+    of the comparison chain's Dirichlet problem, the comparison bound for any
+    dominated birth-death chain, C_2 = q, the power bound and the limits),
+    Theorems 9 and 10 for long templates, Theorem 11, Theorem 12, Theorem 13,
+    Proposition 14 and the log-concavity part of Proposition 15. Not
+    formalized (conventional derivations, marked as such in the paper):
+    Proposition 1 (the exact decomposition of the two-position race into the
+    laws); the long-template limit of the decomposition; Theorem 5 (time
+    change and renewal limit of the reactor); the passage from the reactor's
+    branching approximation to the extinction equations of Theorem 6(ii) and
+    from the reactor to the embedded birth-death chain in Theorem 8; Theorem
+    7(iv), which is a rearrangement of the formalized rates; the finite-k share
+    formula of Theorem 9; the mean-field and large-volume limits behind
+    Theorems 12 and 13 and the exponential concentration in Proposition 15;
+    and all numerical values quoted from simulations.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI-agent proof development under the direction of Michael Mislan.
+        The agent derived the closed forms, found the rational window
+        certificates by exact search, wrote the Lean proofs, and compiled them
+        with Lean and Mathlib.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: >-
+        The agent was given the paper and the packaging requirements and was
+        asked to formalize every formula-level result and to mark the
+        remaining derivations as conventional in a revised paper.
+  spend_usd: "subscription-based"
+  notes: >-
+    The paper, its simulations, the Lean development and the revised paper
+    in this repository were produced with an AI agent and are released under
+    the author's responsibility.
+
+fidelity:
+  divergences: >-
+    The stochastic models of the paper (the two-position race, the reactor of
+    K positions, the shared monomer stock) are not defined in Lean. Their
+    outcome probabilities and rates enter only through the formulas they
+    reduce to, and these reductions are conventional. The fidelity floor is
+    stated for every compositional chain through its first-step inequalities
+    over an arbitrary substochastic kernel, which is how the paper's proof
+    uses the chain. The ceiling is stated for the embedded birth-death chain
+    through its Dirichlet problem, and the comparison theorem through
+    dominated up-probabilities. Long-template laws are defined by their series
+    in throughput x and the value y of a copy; the paper's notation
+    Psi_*^infinity is psiU, Psi_prot^infinity is psiP and Xi^infinity is race.
+    No other divergences known.
+
+review:
+  status: "self-assessed"
+  notes: >-
+    All statements are checked by the Lean kernel and depend only on propext,
+    Classical.choice and Quot.sound. The AI agent that wrote the proofs also
+    compared the statements in Challenge.lean with the paper; this is a
+    self-assessment by the author and the agent. No independent statement
+    review, human review or peer review has taken place.
+
+alignment:
+  namespace: "GeneticTakeover"
+  statements:
+    - source: "Manuscript, Theorem 2 (long-template laws)"
+      lean: "GeneticTakeover.S_nat"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 2: at integer throughput `n`, `S(n,y) = [(1-y^{n-1})/(1-y) + (3/4) y^{n-1}] / (1 - y^n/2)`."
+    - source: "Manuscript, Theorem 2 (long-template laws)"
+      lean: "GeneticTakeover.S_rat"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 2: at rational throughput `p/d` (any representation), `S` is the average of the two block sums."
+    - source: "Manuscript, Theorem 2 (long-template laws)"
+      lean: "GeneticTakeover.tendsto_S_left"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 2: the left limit `S(x^-, y)` at `x = p/d` is the block sum with `⌊jd/p⌋`."
+    - source: "Manuscript, Theorem 2 (long-template laws)"
+      lean: "GeneticTakeover.tendsto_S_right"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 2: the right limit `S(x^+, y)` at `x = p/d` is the block sum with `⌈jd/p⌉ - 1`."
+    - source: "Manuscript, Theorem 3(i); Lemma B.1 (first-step bound)"
+      lean: "GeneticTakeover.race_le_fidelity_chain"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 3(i), for every compositional chain: any solution of the race's first-step inequalities over a substochastic kernel obeys `Ξ ≤ q`."
+    - source: "Manuscript, Theorem 3(i); Lemma B.1 (first-step bound)"
+      lean: "GeneticTakeover.master_le_fidelity_chain"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 3(i), for every compositional chain: with `0 ≤ Ξ ≤ q`, any solution of the unprotected master's first-step inequalities obeys `Ψ_* ≤ q` at every state."
+    - source: "Manuscript, Theorem 3(i)"
+      lean: "GeneticTakeover.floor_laws"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 3(i) for the long-template laws: `Ξ^∞ ≤ q` and `Ψ_*^∞ ≤ q`."
+    - source: "Manuscript, Theorem 3(i)"
+      lean: "GeneticTakeover.half_le_qU"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 3(i): an unprotected master never has the better chance at `q ≤ 1/2`, so its critical fidelity is at least `1/2`."
+    - source: "Manuscript, Theorem 3(ii)"
+      lean: "GeneticTakeover.tendsto_psiU_fidelity"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 3(ii): the floor is sharp, `Ψ_*^∞ → q` as `ν → ∞` and `σ → ∞`."
+    - source: "Manuscript, Theorem 3(iii)"
+      lean: "GeneticTakeover.race_neutral"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 3(iii): with neutral mutants `Ξ^∞ = 3q/(5+q)`."
+    - source: "Manuscript, Theorem 3(iii)"
+      lean: "GeneticTakeover.neutral_critical_limit"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 3(iii): with neutral mutants the critical fidelity is at least `(19 - √241)/6` and tends to it as `ν → ∞`."
+    - source: "Manuscript, Theorem 3(iv)"
+      lean: "GeneticTakeover.tendsto_psiP_one"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 3(iv): the protected master wins almost surely as `ν → ∞`, at every `q > 0`."
+    - source: "Manuscript, Theorem 3(iv)"
+      lean: "GeneticTakeover.protected_beats_floor"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 3(iv): at `ν = 2`, `q = 1/2`, `Ψ_prot^∞ = 25/46`, while `Ψ_*^∞ ≤ 1/2`."
+    - source: "Manuscript, Theorem 4(i)"
+      lean: "GeneticTakeover.S_mono_x"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(i): `S` is nondecreasing in the throughput."
+    - source: "Manuscript, Theorem 4(i)"
+      lean: "GeneticTakeover.S_mono_y"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(i): `S` is nondecreasing in `y`."
+    - source: "Manuscript, Theorem 4(i)"
+      lean: "GeneticTakeover.psiU_mono_q"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(i): `Ψ_*^∞` is nondecreasing in `q`."
+    - source: "Manuscript, Theorem 4(i)"
+      lean: "GeneticTakeover.psiU_mono_nu"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(i): `Ψ_*^∞` is nondecreasing in `ν`."
+    - source: "Manuscript, Theorem 4(i)"
+      lean: "GeneticTakeover.psiU_mono_sigma"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(i): `Ψ_*^∞` is nondecreasing in `σ`."
+    - source: "Manuscript, Theorem 4(i)"
+      lean: "GeneticTakeover.psiP_mono_q"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(i): `Ψ_prot^∞` is nondecreasing in `q`."
+    - source: "Manuscript, Theorem 4(i)"
+      lean: "GeneticTakeover.psiP_mono_nu"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(i): `Ψ_prot^∞` is nondecreasing in `ν`."
+    - source: "Manuscript, Theorem 4(ii); Lemma B.2 (certificate) and Table 5"
+      lean: "GeneticTakeover.window_sigma_two"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(ii), `σ = 2`: removing protection helps exactly for `1 < ν ≤ 4/3`."
+    - source: "Manuscript, Theorem 4(ii); Lemma B.2 (certificate) and Table 5"
+      lean: "GeneticTakeover.window_sigma_three_halves"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(ii), `σ = 3/2`: removing protection helps exactly for `1 < ν < 5/4`."
+    - source: "Manuscript, Theorem 4(ii); Lemma B.2 (certificate) and Table 5"
+      lean: "GeneticTakeover.window_sigma_ge_three"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(ii), every `σ ≥ 3`: removing protection helps exactly for `1 < ν < 3/2`."
+    - source: "Manuscript, Theorem 4(ii); Lemma B.2 (certificate) and Table 5"
+      lean: "GeneticTakeover.window_inert"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(ii), `σ = ∞`: removing protection helps exactly for `1 < ν < 3/2`."
+    - source: "Manuscript, Theorem 4(iii); Lemma B.2 (certificate) and Table 5"
+      lean: "GeneticTakeover.no_window_neutral"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(iii): with neutral mutants removing protection never helps."
+    - source: "Manuscript, Theorem 4(iv)"
+      lean: "GeneticTakeover.window_witness"
+      module: "Solution"
+      status: "proved"
+      note: "Theorem 4(iv): at `ν = 5/4`, `σ = ∞`, `q = 31/50` only the unprotected master has the better chance."
+    - source: "Manuscript, Theorem 6(i), rate comparison"
+      lean: "GeneticTakeover.junk_top_iff"
+      module: "Solution"
+      status: "proved"
+      note: "Junk takeover (i): junk has the strictly largest rate iff `ν > σ` and `q < 2^{1/σ} - 1`."
+    - source: "Manuscript, Theorem 6(ii), branching equations"
+      lean: "GeneticTakeover.seeding"
+      module: "Solution"
+      status: "proved"
+      note: "Junk takeover (ii): if `σ < ν`, junk lineages survive with positive probability and a single master's extinction equation has a root in `(0, 1)`, whatever the master's fidelity."
+    - source: "Manuscript, Theorem 6(iii)"
+      lean: "GeneticTakeover.junk_beats_master_of_neutral"
+      module: "Solution"
+      status: "proved"
+      note: "Junk takeover (iii): if `σ ≤ 1`, junk outgrows the master at every `q < 1`."
+    - source: "Manuscript, Theorem 6(iv), rate comparison"
+      lean: "GeneticTakeover.compartments_clear"
+      module: "Solution"
+      status: "proved"
+      note: "Junk takeover (iv): if `ν/σ < 1 < ν` and `q < 2^{1/ν} - 1`, compartments have the largest rate."
+    - source: "Manuscript, Section 4, error threshold after Theorem 6"
+      lean: "GeneticTakeover.qcat_one"
+      module: "Solution"
+      status: "proved"
+      note: "Error threshold at `k = 1`: Eigen's `1/σ`."
+    - source: "Manuscript, Section 4, error threshold after Theorem 6"
+      lean: "GeneticTakeover.qcat_ge_long"
+      module: "Solution"
+      status: "proved"
+      note: "For `σ ≥ 1` the length-`k` threshold is at least the long-template threshold."
+    - source: "Manuscript, Section 4, error threshold after Theorem 6"
+      lean: "GeneticTakeover.tendsto_qcat"
+      module: "Solution"
+      status: "proved"
+      note: "The length-`k` threshold tends to `2^{1/σ} - 1`."
+    - source: "Manuscript, Theorem 7, rate equations"
+      lean: "GeneticTakeover.Phi_existsUnique"
+      module: "Solution"
+      status: "proved"
+      note: "Abortion: each rate equation `Φ(β, x) = t` has exactly one positive root."
+    - source: "Manuscript, Theorem 7(i)"
+      lean: "GeneticTakeover.xM_lt_of_lt"
+      module: "Solution"
+      status: "proved"
+      note: "Abortion (i): the master rate (`Φ(cα, x_M) = -c`) is strictly increasing in `α`."
+    - source: "Manuscript, Theorem 7(i)"
+      lean: "GeneticTakeover.xU_lt_of_lt"
+      module: "Solution"
+      status: "proved"
+      note: "Abortion (i): the junk rate (`Φ(cα, x_U) = -cα`) is strictly decreasing in `α`."
+    - source: "Manuscript, Theorem 7(ii)"
+      lean: "GeneticTakeover.abortion_full"
+      module: "Solution"
+      status: "proved"
+      note: "Abortion (ii): at `α = 1`, `x_M = x_U` and `x_M > log(1 + e^{-c})`."
+    - source: "Manuscript, Theorem 7(iii)"
+      lean: "GeneticTakeover.junk_wins_neutral"
+      module: "Solution"
+      status: "proved"
+      note: "Abortion (iii): with `σ = 1` junk is faster than the master at every `α < 1`."
+    - source: "Manuscript, Theorem 7(iii)"
+      lean: "GeneticTakeover.master_beats_junk_full"
+      module: "Solution"
+      status: "proved"
+      note: "Abortion (iii): for `σ > 1` the master beats junk at `α = 1`."
+    - source: "Manuscript, Theorem 7(iii)"
+      lean: "GeneticTakeover.master_beats_junk_upward"
+      module: "Solution"
+      status: "proved"
+      note: "Abortion (iii): the abortion probabilities at which the master beats junk form an up-set."
+    - source: "Manuscript, Theorem 7(v)"
+      lean: "GeneticTakeover.alpha_eff_ge"
+      module: "Solution"
+      status: "proved"
+      note: "Abortion (v): clustered mismatches give `α_eff = 1 - E(1-α)^m ≥ α`."
+    - source: "Manuscript, Theorem 8, comparison chain (Appendix D)"
+      lean: "GeneticTakeover.dirichlet_exists"
+      module: "Solution"
+      status: "proved"
+      note: "Finite-`K` ceiling: the comparison chain's Dirichlet problem has a solution, with value `C_K(q)` at `1`."
+    - source: "Manuscript, Theorem 8, comparison chain (Appendix D)"
+      lean: "GeneticTakeover.dirichlet_value"
+      module: "Solution"
+      status: "proved"
+      note: "Finite-`K` ceiling: every solution of the Dirichlet problem has value `C_K(q)` at `1`."
+    - source: "Manuscript, Theorem 8, comparison chain (Appendix D)"
+      lean: "GeneticTakeover.dominated_le_ceiling"
+      module: "Solution"
+      status: "proved"
+      note: "Finite-`K` ceiling: a birth–death chain whose up-probabilities are at most those of the comparison chain reaches `K` from `1` with probability at most `C_K(q)`."
+    - source: "Manuscript, Theorem 8"
+      lean: "GeneticTakeover.ceiling_two"
+      module: "Solution"
+      status: "proved"
+      note: "Finite-`K` ceiling: `C_2(q) = q`."
+    - source: "Manuscript, Theorem 8"
+      lean: "GeneticTakeover.ceiling_le_pow"
+      module: "Solution"
+      status: "proved"
+      note: "Finite-`K` ceiling: `C_K(q) ≤ (q/(1-q))^{K-1}`."
+    - source: "Manuscript, Theorem 8"
+      lean: "GeneticTakeover.tendsto_ceiling"
+      module: "Solution"
+      status: "proved"
+      note: "Finite-`K` ceiling: `C_K(q) → 1`, `1/2`, `0` for `q > 1/2`, `q = 1/2`, `q < 1/2`."
+    - source: "Manuscript, Theorem 9"
+      lean: "GeneticTakeover.tendsto_share"
+      module: "Solution"
+      status: "proved"
+      note: "Master share: for long templates `x_M^* → q(A-2)/(A-1-q)`, `A = (1+q)^σ`."
+    - source: "Manuscript, Theorem 9, birth-flow ratio"
+      lean: "GeneticTakeover.share_of_ratio"
+      module: "Solution"
+      status: "proved"
+      note: "Master share from the junk-to-master birth-flow ratio."
+    - source: "Manuscript, Theorem 9"
+      lean: "GeneticTakeover.rateU_lt_rateM_iff"
+      module: "Solution"
+      status: "proved"
+      note: "The master beats its junk iff `(1+q)^σ > 2`."
+    - source: "Manuscript, Theorem 9"
+      lean: "GeneticTakeover.share_bounds"
+      module: "Solution"
+      status: "proved"
+      note: "Master share: `0 < x_M^* < q`, and `x_M^* < 1/2` whenever `q ≤ 1/2`."
+    - source: "Manuscript, Theorem 10, equation (duplex)"
+      lean: "GeneticTakeover.duplex_euler_lotka"
+      module: "Solution"
+      status: "proved"
+      note: "Paired copies: the duplex rate solves the Euler–Lotka equation."
+    - source: "Manuscript, Theorem 10(i)"
+      lean: "GeneticTakeover.duplex_symmetric"
+      module: "Solution"
+      status: "proved"
+      note: "Paired copies (i): symmetric retention."
+    - source: "Manuscript, Theorem 10(ii)"
+      lean: "GeneticTakeover.duplex_mismatch_only"
+      module: "Solution"
+      status: "proved"
+      note: "Paired copies (ii): only mismatched products retained."
+    - source: "Manuscript, Theorem 10(iii)"
+      lean: "GeneticTakeover.duplex_all_mismatches"
+      module: "Solution"
+      status: "proved"
+      note: "Paired copies (iii): every mismatched product retained."
+    - source: "Manuscript, Theorem 11(i)"
+      lean: "GeneticTakeover.uniform_jump_invariant"
+      module: "Solution"
+      status: "proved"
+      note: "Clock (i): a common activity factor leaves every jump probability unchanged."
+    - source: "Manuscript, Theorem 11(ii)"
+      lean: "GeneticTakeover.ray_growth_exact"
+      module: "Solution"
+      status: "proved"
+      note: "Clock (ii): the exact growth rate `bω - 2ℓ - p` on the polarized ray."
+    - source: "Manuscript, Theorem 11(ii)"
+      lean: "GeneticTakeover.benchmark_threshold"
+      module: "Solution"
+      status: "proved"
+      note: "Clock (ii): `ω_crit = 17/20` and `m_crit = (17/3) K_m` for the benchmark chemistry."
+    - source: "Manuscript, Theorem 11(iii)"
+      lean: "GeneticTakeover.fixed_volume_equilibrium"
+      module: "Solution"
+      status: "proved"
+      note: "Clock (iii): the fixed-volume polarized equilibrium `p = bω - 2ℓ`, `d² = Z`."
+    - source: "Manuscript, Theorem 11(iv)"
+      lean: "GeneticTakeover.throughput_amplification"
+      module: "Solution"
+      status: "proved"
+      note: "Clock (iv): `ν(ω) ≥ ν₀` and `ν(ω) → ∞` as `ω ↓ ω_crit`."
+    - source: "Manuscript, Theorem 12(i)"
+      lean: "GeneticTakeover.Jseq_renewal"
+      module: "Solution"
+      status: "proved"
+      note: "Washout (i): renewal-reward form of `J_seq` with an exponential abort point."
+    - source: "Manuscript, Theorem 12(i)"
+      lean: "GeneticTakeover.Jseq_pos"
+      module: "Solution"
+      status: "proved"
+      note: "Washout (i): `0 < J_seq`."
+    - source: "Manuscript, Theorem 12(i)"
+      lean: "GeneticTakeover.Jseq_lt"
+      module: "Solution"
+      status: "proved"
+      note: "Washout (i): `J_seq < v`."
+    - source: "Manuscript, Theorem 12(i)"
+      lean: "GeneticTakeover.Jseq_strictMonoOn"
+      module: "Solution"
+      status: "proved"
+      note: "Washout (i): `J_seq` is strictly increasing in `β`."
+    - source: "Manuscript, Theorem 12(ii)"
+      lean: "GeneticTakeover.washout"
+      module: "Solution"
+      status: "proved"
+      note: "Washout (ii): the stationary stock is unique and positive, and washout holds iff `γ < γ_crit`."
+    - source: "Manuscript, Theorem 13"
+      lean: "GeneticTakeover.abortion_window"
+      module: "Solution"
+      status: "proved"
+      note: "The abortion–sequestration window."
+    - source: "Manuscript, Proposition 14(i)"
+      lean: "GeneticTakeover.no_starvation_of_surplus"
+      module: "Solution"
+      status: "proved"
+      note: "Biomass (i): enough surplus keeps the activity above `ω_c`."
+    - source: "Manuscript, Proposition 14(ii)"
+      lean: "GeneticTakeover.division_needs_template_surplus"
+      module: "Solution"
+      status: "proved"
+      note: "Biomass (ii): division beside a template of length `k` needs `M_tot ≥ N + k`."
+    - source: "Manuscript, Proposition 14(iii)"
+      lean: "GeneticTakeover.finite_aborts"
+      module: "Solution"
+      status: "proved"
+      note: "Biomass (iii): without recycling at most `M_tot` aborts occur."
+    - source: "Manuscript, Proposition 15, log-concavity"
+      lean: "GeneticTakeover.stationary_logConcave"
+      module: "Solution"
+      status: "proved"
+      note: "Concentration: a birth–death stationary law with nonincreasing birth rates is log-concave."
+    - source: "Manuscript, Proposition 15, log-concavity"
+      lean: "GeneticTakeover.oligomer_rate_antitone"
+      module: "Solution"
+      status: "proved"
+      note: "Concentration: the oligomer birth rate is nonincreasing in the oligomer number."
+acknowledgements: >-
+  Built on Lean 4 and Mathlib.

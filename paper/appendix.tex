@@ -1,0 +1,579 @@
+\section{Two positions: decomposition and long-template laws}\label{app:A}
+
+\paragraph{Proof of Proposition~\ref{prop:decomp}.}
+In operational time the joint process of the compositional state, the two occupants and the
+templates' progress is Markov. Condition on the first completion of the master. During an attempt
+the master incorporates $k$ units at the jumps of a Poisson process of rate $v$, independent of
+the compositional chain. On the event that the compartment has not yet placed a daughter on the
+master's position, the compositional state at the $k$th jump therefore has law $(R^k)_{x\cdot}$,
+where $R=v(vI-Q_C)^{-1}$ (Paper I, Prop.~F.2); the killed mass is the probability that the master
+was displaced first. At the completion there are four cases.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Faithful copy aimed at the compartment ($q/2$): two masters; the master has won.
+\item Faithful copy aimed at the master ($q/2$): the state is again $\{T_*,C\}$, with the master
+fresh and the compartment in its current state.
+\item Unfaithful copy aimed at the master ($(1-q)/2$): the state is $\{T_m,C\}$. Without
+back-mutation the master can never return, so this contributes $0$ to $\Psi_*$. (It is Paper I's
+protected problem at fidelity one and rate $v/\sigma$, which matters for the probability that junk
+rather than the compartment fixes, not for $\Psi_*$.)
+\item Unfaithful copy aimed at the compartment ($(1-q)/2$): the state is $\{T_*,T_m\}$ with both
+templates fresh. No compositional event can occur from here.
+\end{enumerate}
+In the race $\{T_*,T_m\}$ condition in the same way on the master's completions, with the mutant's
+Erlang clock as the killing process: a mutant completion aimed at the master ends the race in a
+loss, and one aimed at itself changes nothing. At a master completion a faithful copy aimed at the
+mutant wins; one aimed at the master changes nothing, and the race continues from the mutant's
+current progress; an unfaithful copy aimed at the master loses; an unfaithful copy aimed at the
+mutant replaces it by a fresh mutant while the master is fresh, so the race renews. Let $R_T$ be
+the resolvent of the mutant's progress chain killed at a loss, and
+$a=[I-\tfrac q2R_T^k]^{-1}R_T^k\mathbf 1$: its entry at progress zero, $a_0$, is the expected
+number of master completions that are reached, from the fresh state, through unbroken runs of
+neutral completions, each weighted by $(q/2)^{j-1}$. Every such completion wins with probability
+$q/2$ and renews the race with probability $(1-q)/2$, so $\Xi=(\tfrac q2+\tfrac{1-q}2\Xi)\,a_0$,
+which is the stated formula. The first-step equations for $\Psi_*$ read
+$\psi=R^k\bigl((\tfrac q2+\tfrac{1-q}2\Xi)\mathbf 1+\tfrac q2\psi\bigr)$, and since
+$\|\tfrac q2R^k\|_\infty\le\tfrac q2<1$ they have the unique solution \eqref{eq:decomp}.
+\hfill$\square$
+
+\paragraph{Exact check.} The joint chain with both positions, all progress counters and the
+benchmark chemistry ($h=3$, $\ell=1/8$, $b=5$, $p=4$; $k\in\{1,2\}$, $M\in\{2,3\}$; up to $330$
+compositional states; template length $1$ to $3$) was solved directly as a hitting problem. All
+twenty cases agree with \eqref{eq:decomp} to $3.2\times10^{-15}$, and the race probability $\Xi$
+computed by resolvent agrees with a direct solve to $9.4\times10^{-16}$.
+
+\paragraph{Proof of Theorem~\ref{thm:laws}.}
+Since $u=\tfrac q2+\tfrac{1-q}2\Xi$ is a scalar, \eqref{eq:decomp} gives
+$\Psi_*=u\sum_{j\ge1}(q/2)^{j-1}R^{kj}\mathbf 1$, and $(R^{kj}\mathbf 1)_x$ is the probability that
+no division displaces the master before its $j$th completion. As $M\to\infty$ the compartment
+divides at the integer times $g=1,2,\dots$ (Paper I, Prop.~F.3), and each division displaces the
+template with probability $\tfrac12$, independently. As $k\to\infty$ at fixed $\nu$, the $j$th
+completion is a sum of $jk$ exponential times of mean $1/(\nu k)$, so it has mean $j/\nu$ and
+standard deviation $\sqrt j/(\nu\sqrt k)\to0$. If $j/\nu$ is not an integer, the number of
+divisions before it tends to $\#\{g:g<j/\nu\}=\Delta_j(\nu)$. If $j=g\nu$, the central limit
+theorem puts the completion before the $g$th division with probability tending to $\tfrac12$; only
+the order at that single coincidence enters the $j$th term, so $(R^{kj}\mathbf 1)\to\E2^{-\Delta_j}$
+with ties split evenly. The terms are bounded by $(q/2)^{j-1}$, and dominated convergence gives
+$\Psi_*^\infty=u^\infty S(\nu,q/2)$. The race is the same computation with the mutant's
+completions, at multiples of $\sigma$ in units of master attempts, in place of the divisions:
+$a_0\to S(\sigma,q/2)$. For the protected master Paper I gives $\Psi_\prot=1-\E(1-q/2)^{\mathcal N}=
+\sum_{j\ge1}(1-q/2)^{j-1}(q/2)\Prob(\mathcal N\ge j)$, and $\Prob(\mathcal N\ge j)\to\E2^{-\Delta_j}$
+by the same argument.
+
+For rational $x=p/d$ in lowest terms, $(j+p)d/p=jd/p+d$, so $\Delta_{j+p}=\Delta_j+d$ and the
+series is geometric in blocks of $p$ attempts with ratio $y^p2^{-d}$. Just below $x$ a coincidence
+$g x=j$ counts as a division before the completion, giving $\Delta_j^-=\lfloor jd/p\rfloor$; just
+above it does not, giving $\Delta^+_j=\lceil jd/p\rceil-1$; at $x$ itself the two are averaged.
+For $x=n$ the first $n-1$ attempts of a block see no division and the $n$th sees a tie, with
+weight $(1+\tfrac12)/2=\tfrac34$, which gives the integer formula. \hfill$\square$
+
+\section{Two positions: the floor and the exact window}\label{app:B}
+
+\begin{lemma}[First-step bound]\label{lem:firststep}
+Let $P\ge0$ have row sums at most one and let $\psi$ be bounded with
+$\psi\le P\bigl(u\mathbf 1+\beta\psi+\gamma\psi_{i_0}\mathbf 1\bigr)$ for constants $u\ge0$,
+$\beta,\gamma\ge0$ with $\beta+\gamma<1$ and a fixed index $i_0$. Then
+$\sup\psi\le u/(1-\beta-\gamma)$.
+\end{lemma}
+
+\begin{proof}
+Let $m=\sup\psi$. If $m\le0$ there is nothing to prove. Otherwise every entry satisfies
+$\psi_i\le u+\beta m+\gamma m$, so $m\le u+(\beta+\gamma)m$. \end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:floor}.}
+(i) In the race, a master completion wins with probability $q/2$, continues with probability
+$q/2$, loses with probability $(1-q)/2$ and resets to the fresh state with probability
+$(1-q)/2$, and the killing by mutant completions only reduces row sums. Lemma~\ref{lem:firststep}
+with $u=q/2$, $\beta=q/2$, $\gamma=(1-q)/2$ gives $\Xi\le(q/2)/(1/2)=q$
+(\lean{race_le_fidelity_chain}). For the master,
+$u=\tfrac q2+\tfrac{1-q}2\Xi\le\tfrac q2+\tfrac{(1-q)q}2=\tfrac{q(2-q)}2$, $\beta=q/2$ and
+$\gamma=0$, so $\Psi_*\le\frac{q(2-q)/2}{1-q/2}=q$ at every compositional state
+(\lean{master_le_fidelity_chain}). For the laws, $S(x,y)\le1/(1-y)$ gives the same bounds
+(\lean{floor_laws}), and since both laws exceed $\tfrac12$ at $q=1$ for $\nu>1$, the critical
+fidelity is at least $\tfrac12$ (\lean{half_le_qU}).
+
+(ii) As $\nu\to\infty$, $\Delta_j(\nu)\to0$ for each $j$ and $S(\nu,y)\uparrow1/(1-y)$ by monotone
+convergence; as $\sigma\to\infty$ likewise $S(\sigma,q/2)\to1/(1-q/2)$, and then
+$\Xi^\infty=\frac{q/(2-q)}{1-(1-q)/(2-q)}=q$. Substituting,
+$\Psi_*^\infty\to\frac{q/2+(1-q)q/2}{1-q/2}=q$ (\lean{tendsto_psiU_fidelity}, a joint limit in
+$(\nu,\sigma)$).
+
+(iii) At $\sigma=1$ every mutant completion ties with a master completion, so
+$S(1,y)=\tfrac34/(1-y/2)$ and $\Xi^\infty=\frac{(q/2)(3/4)}{1-q/4-3(1-q)/8}=\frac{3q}{5+q}$. As
+$\nu\to\infty$, $\Psi_*^\infty\to\Bigl(\frac q2+\frac{3q(1-q)}{2(5+q)}\Bigr)\frac2{2-q}=
+\frac{2q(4-q)}{(5+q)(2-q)}$, which equals $\tfrac12$ iff $3q^2-19q+10=0$. Its root in $(0,1)$ is
+$(19-\sqrt{241})/6$. Because $\Psi_*^\infty$ is nondecreasing in $\nu$ (Theorem~\ref{thm:window}(i)),
+the critical fidelity at finite $\nu$ is at least this value, and it converges to it as
+$\nu\to\infty$ (\lean{race_neutral}, \lean{neutral_critical_limit}).
+
+(iv) $S(2,y)=(1+\tfrac34y)/(1-y^2/2)$, so at $q=\tfrac12$, $y=\tfrac34$:
+$\Psi^\infty_\prot=\tfrac14\cdot\frac{25/16}{23/32}=\tfrac{25}{46}$ (\lean{protected_beats_floor}).
+As $\nu\to\infty$, $\Psi^\infty_\prot\to\frac{q/2}{1-(1-q/2)}=1$ (\lean{tendsto_psiP_one}).
+\hfill$\square$
+
+\paragraph{Proof of Theorem~\ref{thm:window}(i).}
+$\Delta_j(x)=\#\{g:gx<j\}$ is nonincreasing in $x$, and a coincidence $gx=j$, counted with
+weight $\tfrac12$, lies between the two one-sided counts. Termwise, $w_j(x)=\E2^{-\Delta_j}$ is
+nondecreasing in $x$, which gives monotonicity of $S$ in $x$ (\lean{S_mono_x}). All terms are
+nonnegative, so $S$ is nondecreasing in $y$ (\lean{S_mono_y}). With $a=1-q/2$, summation by parts
+gives $\Psi_\prot^\infty=\sum_{j\ge1}(a^{j-1}-a^j)w_j=w_1-\sum_{j\ge1}a^j(w_j-w_{j+1})$, and
+$w_j$ is nonincreasing in $j$, so $\Psi_\prot^\infty$ is nondecreasing in $q$
+(\lean{psiP_mono_q}); it is nondecreasing in $\nu$ because $S$ is (\lean{psiP_mono_nu}).
+
+For the unprotected master write $\Xi=qA/(2-(1-q)A)$ with $A=S(\sigma,q/2)$. Since
+$1\le A\le1/(1-q/2)\le2$,
+\[
+ \frac{\partial\Xi}{\partial q}\Big|_A=\frac{A(2-A)}{(2-(1-q)A)^2}\ge0,\qquad
+ \frac{\partial\Xi}{\partial A}=\frac{2q}{(2-(1-q)A)^2}>0,
+\]
+and $A$ is increasing in $q$ and nondecreasing in $\sigma$; hence $\Xi$ is increasing in $q$ and
+nondecreasing in $\sigma$. The prefactor $u=\tfrac q2+\tfrac{1-q}2\Xi$ has
+$du/dq=\tfrac{1-\Xi}2+\tfrac{1-q}2\,d\Xi/dq>0$ because $\Xi\le q<1$, and it is nondecreasing in
+$\Xi$. The factor $S(\nu,q/2)$ is nondecreasing in $q$ and in $\nu$. A product of nonnegative
+nondecreasing factors is nondecreasing (\lean{psiU_mono_q}, \lean{psiU_mono_nu},
+\lean{psiU_mono_sigma}). Both laws exceed $\tfrac12$ at $q=1$ for every $\nu>1$, so the sets
+defining $q_u$ and $q_p$ are nonempty. \hfill$\square$
+
+\begin{lemma}[Certificate]\label{lem:cert}
+Let $I\subset(1,\infty)$ be an interval of throughputs with left end $a$ and right end $b$, and
+let $t_1<t_2$ be fidelities in $[0,1]$. If $\Psi_*^\infty(a^+,t_1)>\tfrac12$ and
+$\Psi_\prot^\infty(b^-,t_2)<\tfrac12$ (with $a^+$, $b^-$ replaced by $a$, $b$ when $I$ contains
+the endpoint), then $q_u(\nu)\le t_1<t_2\le q_p(\nu)$ for every $\nu\in I$. Exchanging the two
+laws gives $q_p\le t_1<t_2\le q_u$.
+\end{lemma}
+
+\begin{proof}
+For $\nu\in I$, monotonicity in $\nu$ gives $\Psi_*^\infty(\nu,t_1)\ge\Psi_*^\infty(a^+,t_1)>\tfrac12$,
+so $q_u(\nu)\le t_1$ by the definition of the infimum. It also gives
+$\Psi_\prot^\infty(\nu,t_2)\le\Psi_\prot^\infty(b^-,t_2)<\tfrac12$, and by monotonicity in $q$
+the same holds at every $q\le t_2$, so $q_p(\nu)\ge t_2$. No continuity in $q$ is needed.
+\end{proof}
+
+\paragraph{Proof of Theorem~\ref{thm:window}(ii)--(iv).}
+Each one-sided value is a finite rational expression by \eqref{eq:block}, and each inequality in
+Table~\ref{tab:cert} is an exact rational comparison checked in Lean. For $\nu\ge2$,
+$\Psi_\prot^\infty(\nu,\tfrac{49}{100})\ge\Psi_\prot^\infty(2,\tfrac{49}{100})>\tfrac12$, so
+$q_p(\nu)\le49/100$, while Theorem~\ref{thm:floor} gives $q_u\ge\tfrac12$; this covers every
+$\sigma$. For $\sigma\ge3$ the unprotected lower bound on $(1,\tfrac32)$ is evaluated at $\sigma=3$
+and holds for larger $\sigma$ by monotonicity in $\sigma$; the upper bounds on $(\tfrac32,2)$ and
+at $\nu=\tfrac32$ are evaluated at $\sigma=\infty$ and hold for every $\sigma$ because
+$\Xi^\infty\le q$. Part (iv) is an exact evaluation of
+$S(5/4,y)=(1+y/2+y^2/4+y^3/8+3y^4/32)/(1-y^5/16)$. The Lean theorems are
+\lean{window_sigma_three_halves}, \lean{window_sigma_two}, \lean{window_sigma_ge_three},
+\lean{window_inert}, \lean{no_window_neutral} and \lean{window_witness}. \hfill$\square$
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llllll@{}}
+\toprule
+$\sigma$ & interval of $\nu$ & better & $t_1$ & $t_2$ & inequalities\\\midrule
+$\infty$ & $(1,\tfrac32)$ & unprotected & $123/200$ & $5/8$ &
+$\Psi_*(1^+,t_1)>\tfrac12>\Psi_\prot(\tfrac32^-,t_2)$\\
+& $\{\tfrac32\}$ & protected & $149/250$ & $597/1000$ &
+$\Psi_\prot(\tfrac32,t_1)>\tfrac12>\Psi_*(\tfrac32,t_2)$\\
+& $(\tfrac32,2)$ & protected & $4/7$ & $407/700$ &
+$\Psi_\prot(\tfrac32^+,t_1)>\tfrac12>\Psi_*(2^-,t_2)$\\
+all & $[2,\infty)$ & protected & $49/100$ & -- & $\Psi_\prot(2,t_1)>\tfrac12$ and $q_u\ge\tfrac12$\\
+$\ge3$ & $(1,\tfrac32)$ & unprotected & $78/125$ & $5/8$ &
+$\Psi_*(1^+,t_1)\big|_{\sigma=3}>\tfrac12>\Psi_\prot(\tfrac32^-,t_2)$\\
+$2$ & $(1,\tfrac43)$ & unprotected & $10983/17000$ & $11/17$ &
+$\Psi_*(1^+,t_1)>\tfrac12>\Psi_\prot(\tfrac43^-,t_2)$\\
+& $\{\tfrac43\}$ & unprotected & $4493/7000$ & $9/14$ &
+$\Psi_*(\tfrac43,t_1)>\tfrac12>\Psi_\prot(\tfrac43,t_2)$\\
+& $(\tfrac43,\tfrac32)$ & protected & $7/11$ & $7011/11000$ &
+$\Psi_\prot(\tfrac43^+,t_1)>\tfrac12>\Psi_*(\tfrac32^-,t_2)$\\
+& $[\tfrac32,2)$ & protected & $3/5$ & $61/100$ &
+$\Psi_\prot(\tfrac32,t_1)>\tfrac12>\Psi_*(2^-,t_2)$\\
+$\tfrac32$ & $(1,\tfrac65]$ & unprotected & $15249977/23000000$ & $61/92$ &
+$\Psi_*(1^+,t_1)>\tfrac12>\Psi_\prot(\tfrac65,t_2)$\\
+& $(\tfrac65,\tfrac54)$ & unprotected & $928111/1400000$ & $297/448$ &
+$\Psi_*(\tfrac65^+,t_1)>\tfrac12>\Psi_\prot(\tfrac54^-,t_2)$\\
+& $\{\tfrac54\}$ & protected & $33/50$ & $661/1000$ &
+$\Psi_\prot(\tfrac54,t_1)>\tfrac12>\Psi_*(\tfrac54,t_2)$\\
+& $(\tfrac54,\tfrac75)$ & protected & $21/32$ & $2629/4000$ &
+$\Psi_\prot(\tfrac54^+,t_1)>\tfrac12>\Psi_*(\tfrac75^-,t_2)$\\
+& $[\tfrac75,2)$ & protected & $7/11$ & $7011/11000$ &
+$\Psi_\prot(\tfrac75,t_1)>\tfrac12>\Psi_*(2^-,t_2)$\\
+$1$ & $(1,2)$ & protected & $11/16$ & $1377/2000$ &
+$\Psi_\prot(1^+,t_1)>\tfrac12>\Psi_*(2^-,t_2)$\\
+\bottomrule
+\end{tabular}
+\caption{The exact certificate of Theorem~\ref{thm:window}. Each row is an instance of
+Lemma~\ref{lem:cert} with $t_1<t_2$: the better master's law exceeds $\tfrac12$ at $t_1$ at the
+left end, and the other law is below $\tfrac12$ at $t_2$ at the right end. The unprotected values
+use $\Xi^\infty$ at the stated $\sigma$, with ties split at integer and rational $\sigma$. The
+rows are checked in \texttt{window\_inert} ($\sigma=\infty$), \texttt{window\_sigma\_ge\_three},
+\texttt{window\_sigma\_two}, \texttt{window\_sigma\_three\_halves} and
+\texttt{no\_window\_neutral}; the
+row $[2,\infty)$ is part of each. Every endpoint is rational, and every inequality is a finite
+rational evaluation. At the coincidences the
+critical fidelities, computed numerically, are $q_u=0.59914$, $q_p=0.59425$ ($\sigma=\infty$,
+$\nu=\tfrac32$), $q_u=0.64117$, $q_p=0.64366$ ($\sigma=2$, $\nu=\tfrac43$) and $q_u=0.66265$,
+$q_p=0.65920$ ($\sigma=\tfrac32$, $\nu=\tfrac54$).}
+\label{tab:cert}
+\end{table}
+
+\section{Large reactors}\label{app:C}
+
+\paragraph{Proof of Theorem~\ref{thm:fluid}.}
+Let $B(t)$ be the total birth flow per position. Under uniform replacement an occupant alive at
+$t$ is removed at rate $B(t)$ whatever its type, so one born at $s$ is alive at $t$ with probability
+$\exp(-\int_s^tB)$, and while alive it reproduces on its own clock. Hence
+$b_M(t)=q\int_0^t b_M(s)e^{-\int_s^tB}u_T(t-s)\,ds+\dots$, and multiplying by $e^{\int_0^tB}$ gives
+\eqref{eq:renewal} with constant kernels. The compartment equation is decoupled, the master
+equation involves only masters, and the junk equation is forced by masters. By the renewal theorem
+(or its lattice form, for deterministic periods, with a bounded periodic factor) $\tilde b_X(t)=
+\Theta(e^{r_Xt})$ where $r_X$ solves the Euler--Lotka equation of Section~\ref{sec:model}, and
+$\tilde b_U=\Theta(e^{\max(r_M,r_U)t})$ when masters are present. Living numbers are
+$n_X(t)=e^{-\int_0^tB}\int_0^t\tilde b_X(t-a)\,\bar F_X(a)\,da$, with $\bar F_X$ the probability of not
+having left the type by age $a$, and the common factor cancels from every fraction. If $r_X$ is the
+unique maximum, all other fractions decay like $e^{-(r_X-r_Y)t}$. For the master
+the surviving type is the master together with its junk cloud, in the ratio of
+Theorem~\ref{thm:share}. \hfill$\square$
+
+\paragraph{Proof of Theorem~\ref{thm:junk}.}
+(i) With the rates \eqref{eq:EL}, $r_U>r_M$ iff $\log2/\sigma>\log(1+q)$ iff $q<2^{1/\sigma}-1$
+and $r_U>r_C$ iff $\nu>\sigma$ (\lean{junk_top_iff} combines the two), and
+Theorem~\ref{thm:fluid} gives the limit.
+
+(ii) In a compositional reactor at its stable age distribution with removal hazard $B$, the
+positions not yet due to divide have age density proportional to $e^{-Ba}$ on $[0,1)$, and the birth
+flow per position, $Be^{-B}/(1-e^{-B})$, must equal $B$; hence $e^{-B}=\tfrac12$ and $B=\log2=r_C$.
+A master attempt of duration $1/\nu$ is completed before its position is overwritten with
+probability $\theta_M=e^{-r_C/\nu}=2^{-1/\nu}$, and a junk attempt with $\theta_U=2^{-\sigma/\nu}$.
+The numbers of completed attempts are geometric, $\Prob(N\ge j)=\theta^j$, with generating function
+$f(s)=(1-\theta)/(1-\theta s)$. Junk extinction solves $e=f_U(e)$, i.e.\
+$\theta_Ue^2-e+1-\theta_U=0$, with roots $1$ and $(1-\theta_U)/\theta_U$;
+junk is supercritical iff its mean $\theta_U/(1-\theta_U)>1$ iff
+$\theta_U>\tfrac12$ iff $\nu>\sigma$.
+Each master attempt yields a master with probability $q$ and a junk lineage with probability $1-q$,
+so total extinction solves $e=f_M(qe+(1-q)e_U)$, which is the stated quadratic. If junk is
+supercritical then $e_U<1$, and a single master produces at least one junk lineage with positive
+probability, so $1-e_M>0$ whether or not $\nu\log(1+q)>\log2$. In Lean, \lean{seeding} checks
+that $e_U<1$ and that the quadratic has a root in $(0,1)$, so $e_M<1$.
+
+(iii) If $\sigma\le1$ then $(1+q)^\sigma\le1+q<2$ for $q<1$ (\lean{junk_beats_master_of_neutral}).
+
+(iv) If $\nu<\sigma$ then $r_U<\log2$, and $r_M<\log2$ iff $q<2^{1/\nu}-1$
+(\lean{compartments_clear}). The finite-length threshold rearranges
+$v((1+q)^{1/k}-1)>(v/\sigma)(2^{1/k}-1)$; it equals $1/\sigma$ at $k=1$ (\lean{qcat_one}), is
+at least $2^{1/\sigma}-1$ for $\sigma\ge1$ (\lean{qcat_ge_long}), and tends to it
+(\lean{tendsto_qcat}). \hfill$\square$
+
+\paragraph{Proof of Theorem~\ref{thm:abort}.}
+An attempt advances at unit speed through a copy of duration $T_p=1/\nu$ and is aborted at the
+fraction $F\sim{\rm Exp}(\beta)$ if $F<1$. Its duration is $T_p\min(F,1)$, and with $x=rT_p$,
+\[
+ \varphi(x)=\E e^{-x\min(F,1)}=\frac{\beta(1-e^{-(\beta+x)})}{\beta+x}+e^{-(\beta+x)},\qquad
+ 1-\varphi(x)=\frac{x}{\beta+x}\bigl(1-e^{-(\beta+x)}\bigr).
+\]
+An attempt completes a faithful copy iff it contains no mismatch at all, with probability $e^{-c}$
+independent of its duration, which is then $T_p$. The master's Euler--Lotka equation
+$\sum_{j\ge1}\varphi^{j-1}e^{-c-x}=1$ becomes $e^{-c-x}=1-\varphi(x)$, i.e.\ $\Phi(\beta,x)=-c$.
+Every completed junk attempt yields junk, with probability $e^{-\beta}$, giving $\Phi(\beta,x)=-\beta$
+in units of the junk copy time $\sigma T_p$. The partial derivatives, with $y=\beta+x$, are
+\[
+ \partial_x\Phi=\frac1x+1+\frac1{e^y-1}-\frac1y>0,\qquad
+ \partial_\beta\Phi=\frac1{e^y-1}-\frac1y<0
+\]
+because $y\ge x$ and $1/y-1/(e^y-1)\in(0,\tfrac12)$. Since $\partial_x\Phi>0$ and
+$\Phi\to-\infty$ as $x\downarrow0$, $\Phi\to\infty$ as $x\to\infty$, each equation
+$\Phi(\beta,x)=t$ has exactly one root $x>0$ (\lean{Phi_existsUnique}). Implicit
+differentiation along $\Phi=-c$ gives $dx_M/d\beta=-\partial_\beta\Phi/\partial_x\Phi>0$, and along
+$\Phi=-\beta$ gives $dx_U/d\beta=-(1+\partial_\beta\Phi)/\partial_x\Phi<0$, proving (i). The Lean
+proofs (\lean{xM_lt_of_lt}, \lean{xU_lt_of_lt}) compare the two rate equations directly, using
+that $\Phi$ is strictly increasing in $x$ and strictly decreasing in $\beta$. At $\alpha=1$,
+$\beta=c$ and both equations coincide, so $x_M=x_U$; at $\alpha=0$, $\Phi(0,x)=\log(e^x-1)$ and
+$x_M=\log(1+e^{-c})$, so (ii) follows from (i) (\lean{abortion_full}). For (iii),
+$\sigma x_M-x_U$ is strictly increasing in $\alpha$ and equals $(\sigma-1)x_U$ at $\alpha=1$
+(\lean{master_beats_junk_upward}, \lean{master_beats_junk_full}); for $\sigma=1$ it is
+negative below $\alpha=1$ (\lean{junk_wins_neutral}). Part (iv) is $x_U/(\sigma T_p)>\log2$. For
+(v), a cluster of $m$ mismatches fails to abort with probability $(1-\alpha)^m$, so clusters abort
+at intensity $c_{\rm cl}\alpha_{\rm eff}$, and a copy is faithful iff it contains no cluster;
+$(1-\alpha)^m\le1-\alpha$ for $m\ge1$ gives $\alpha_{\rm eff}\ge\alpha$ (\lean{alpha_eff_ge}).
+\hfill$\square$
+
+\section{From two positions to a reactor}\label{app:D}
+
+\paragraph{Proof of Theorem~\ref{thm:ceiling}.}
+Every event places one newborn in one position, so the number $n$ of masters changes by at most
+one. A master completion changes $n$ only if it is faithful and lands on a non-master (up, with
+probability $q(K-n)/K$) or unfaithful and lands on a master (down, $(1-q)n/K$); the fidelity and the
+target are independent of the history. All other events (compartment daughters, junk copies)
+lower $n$ or leave it unchanged. Hence, conditional on the past, the next change of $n$ is up with
+probability at most $p_n=\frac{q(K-n)}{q(K-n)+(1-q)n}$ (\lean{upProb}).
+
+Let $h$ be the probability that the birth--death chain with up-probabilities $p_n$ reaches $K$
+before $0$ from $n$. Its down-to-up ratios are $\rho_i=\frac{1-q}q\frac i{K-i}$, so
+\[
+ h(1)=\Biggl[\sum_{j=0}^{K-1}\prod_{i=1}^j\rho_i\Biggr]^{-1},\qquad
+ \prod_{i=1}^j\rho_i=\Bigl(\frac{1-q}q\Bigr)^j\frac{j!\,(K-1-j)!}{(K-1)!}=
+ \Bigl(\frac{1-q}q\Bigr)^j\binom{K-1}j^{-1}
+\]
+which is $C_K(q)$; $h$ is the unique solution of the Dirichlet problem $h(0)=0$, $h(K)=1$,
+$h(n)=p_nh(n+1)+(1-p_n)h(n-1)$ (\lean{dirichlet_exists}, \lean{dirichlet_value}). Since $h$ is
+increasing, a step with up-probability $p'\le p_n$ satisfies $p'h(n+1)+(1-p')h(n-1)\le h(n)$, so
+a birth--death chain with such up-probabilities reaches $K$ with probability at most $h(1)$
+(\lean{dominated_le_ceiling}). The reactor's master count is not a birth--death chain, but the
+same inequality makes $h(n)$ along its embedded jumps a bounded supermartingale, and optional
+stopping gives $\Psi_*^{(K)}\le h(1)$. With inert mutants and frozen compartments only master completions change
+$n$, and the bound is an equality.
+
+$C_2(q)=[1+(1-q)/q]^{-1}=q$ (\lean{ceiling_two}); keeping only the term $j=K-1$ gives
+$C_K\le(q/(1-q))^{K-1}$ (\lean{ceiling_le_pow}). For the limit write $r=(1-q)/q$. The terms
+$1\le j\le K-2$ have $\binom{K-1}j\ge K-1$. If $r<1$ their sum is at most $1/((1-r)(K-1))\to0$ and
+the term $j=K-1$ is $r^{K-1}\to0$, so $C_K\to1$. If $r=1$ the two end terms give $2$ and the rest
+vanish, so $C_K\to\tfrac12$. If $r>1$ the last term $r^{K-1}\to\infty$, so $C_K\to0$
+(\lean{tendsto_ceiling}). \hfill$\square$
+
+\paragraph{Proof of Theorem~\ref{thm:share}.}
+Let $r=r_M$ be the largest rate. In the stable regime of \eqref{eq:renewal} with compartments
+absent, Laplace transforms at $r$ give $\hat b_M=q\hat b_M\hat u_T(r)$ and $\hat b_U=(1-q)\hat b_M
+\hat u_T(r)+\hat b_U\hat u_{\sigma T}(r)$, where $\hat u_T=\varphi_T/(1-\varphi_T)$. The first is
+the Euler--Lotka equation $\varphi_T(r)=1/(1+q)$, so $\hat u_T(r)=1/q$, and
+$\hat b_U/\hat b_M=\frac{1-q}q\big/(1-\hat u_{\sigma T}(r))$. Templates do not die except by
+replacement, which is common to both types, so living numbers are proportional to birth flows and
+$x_M^*=\hat b_M/(\hat b_M+\hat b_U)$. For Erlang attempts,
+$\varphi_T(r)=(v/(v+r))^k=1/(1+q)$ gives $r=v((1+q)^{1/k}-1)$ and
+$\varphi_T(\sigma r)=g$; then $1-\hat u_{\sigma T}=(1-2g)/(1-g)$ and
+$x_M^*=q(1-2g)/(1-(1+q)g)$. For long templates $g=(1+q)^{-\sigma}=1/A$, and the formula becomes
+$q(A-2)/(A-1-q)$, which is also the limit of the finite-$k$ formula as $k\to\infty$
+(\lean{share_of_ratio}, \lean{tendsto_share}). Junk has the smaller rate iff $A>2$
+(\lean{rateU_lt_rateM_iff}); then $x_M^*>0$ and $x_M^*<q$ because $A-2<A-1-q$, and for
+$q\le\tfrac12$, $x_M^*<\tfrac12$ (\lean{share_bounds}).
+\hfill$\square$
+
+\paragraph{Proof of Theorem~\ref{thm:duplex}.}
+An attempt of the master ends in one of four ways: a faithful product released ($q(1-\pi_{\rm ok})$:
+a new master, the parent continues), a faithful product retained ($q\pi_{\rm ok}$: parent and copy
+form a dead pair), an unfaithful product released ($(1-q)(1-\pi_{\rm err})$: a junk copy, the parent
+continues) or an unfaithful product retained ($(1-q)\pi_{\rm err}$: a dead pair). With
+$s=1-q\pi_{\rm ok}-(1-q)\pi_{\rm err}$ the probability that the parent survives an attempt and
+$z=\varphi_T(r)$, the Euler--Lotka equation is $\sum_{j\ge1}s^{j-1}q(1-\pi_{\rm ok})z^j=1$, i.e.\
+$q(1-\pi_{\rm ok})z/(1-sz)=1$, whose solution is $z=1/(s+q(1-\pi_{\rm ok}))$
+(\lean{duplex_euler_lotka}). For long templates $z=e^{-r/\nu}$, which gives \eqref{eq:duplex}.
+(i) The symmetric form is an identity, $\log((1+q)(1-\pi))>0$ iff $q>\pi/(1-\pi)$, and if not,
+$\nu\log((1+q)(1-\pi))\le0<\log2$ for every $\nu$ (\lean{duplex_symmetric}). (ii) With
+$\pi_{\rm ok}=0$, $\log(1+q-(1-q)\pi)>0$ iff $q>\pi/(1+\pi)$ (\lean{duplex_mismatch_only}).
+(iii) Substitute $\pi_{\rm err}=1$, $\pi_{\rm ok}=0$ (\lean{duplex_all_mismatches}).
+\hfill$\square$
+
+\paragraph{Simulation.} A reactor of $K$ positions with types compartment (Erlang($L$) period
+$1$), master ($k$ incorporations at rate $\nu k$), junk (rate $\nu k/\sigma$) and dead pair is
+simulated event by event; every newborn replaces a uniformly chosen position. For the ceiling,
+$4000$ runs per point; for the share, four runs of $400$ positions at $k=8$ to time $40$; for paired
+copies, four runs of $400$ positions at $k=L=8$, where the compartment rate is
+$L(2^{1/L}-1)=0.724$.
+
+\section{The clock under a finite stock}\label{app:E}
+
+\paragraph{Proof of Theorem~\ref{thm:clock}.}
+(i) If every configuration-changing rate is multiplied by $\omega(m)$, the probability that the next
+configuration change is of a given kind is $\omega r_i/\sum_j\omega r_j=r_i/\sum_jr_j$
+(\lean{uniform_jump_invariant}). Recycling events change only $m$. Under the time change
+$du=\omega(m_t)\,dt$ the configuration process is the process with $\omega\equiv1$, so every outcome
+law is unchanged as long as $\int_0^\infty\omega(m_t)\,dt=\infty$. The integral is finite only if
+$m$ reaches $0$ and stays there, which requires that nothing is recycled
+(Proposition~\ref{prop:biomass}(iii)).
+
+(ii) With selective activity the shared-volume equations of Paper I become
+\[
+ \dot P_i=F_i-gP_i,\qquad \dot S_i=(b\omega-2\ell-P_i-g)S_i,\qquad
+ F_i=b\omega P_i+2h-HP_i^2+JS_i^2,\qquad g=\bar F/p,
+\]
+because only the birth term carries $\omega$. On the ray $P_i=p$, $S_i=\pm s$ every slot is
+identical, so $\dot P_i=0$, and $\dot S_i=0$ iff $g=b\omega-2\ell-p$. Since
+$g=F/p=b\omega+2h/p-Hp+Js^2/p$, the condition reads $Js^2=p(Jp-2\ell-2h/p)=pa$, using $H-J=1$.
+This does not involve $\omega$, so the ray persists with the same $s$, and its growth rate is
+$g=b\omega-2\ell-p$ (\lean{ray_growth_exact}). It is nonpositive iff $\omega\le(2\ell+p)/b$,
+which is $17/20$ for the benchmark; with $\omega=m/(m+K_m)$ this is
+$m\le\omega_\crit K_m/(1-\omega_\crit)=\tfrac{17}3K_m$ (\lean{benchmark_threshold}). In the extensive variables $x_i,y_i$ the ray is
+invariant and the total count grows at $g$; integrating them (rather than the normalized
+$P_i,S_i$, whose constraint $\sum P_i=k_Cp$ is repelling when $g<0$) reproduces $g$ and $|S_i|=3$ to
+four digits at $\omega=1,0.9,0.85,0.8,0.7,0.6,0.57,0.56,0.5$.
+
+(iii) In a fixed volume \eqref{eq:slot} holds with $b$ replaced by $b\omega$. Paper I's attraction
+theorem with $B=b\omega-2\ell$ gives the polarized equilibrium $p=B$, $d^2=Z$
+(\lean{fixed_volume_equilibrium}). Its contrast satisfies $r^2=Z/B^2\ge\rho^2$ iff
+$(1-\rho^2)B^2-\frac{4\ell}{h-1}B-\frac{4h}{h-1}\ge0$ iff $B\ge\prho$, the positive root being
+exactly \eqref{eq:prho}. At $\rho=0$ this is $B>p_0=2.5777$, i.e.\ $\omega>0.5655$; at
+$\rho=\tfrac12$, $p_{1/2}=3$ and $\omega\ge0.65$. Shrinking at fixed pressure precedes forgetting
+in a fixed volume iff $\prho<p$.
+
+(iv) Template incorporation runs at $v\omega$, and the compartment doubling time is
+$\log2/\lambda(\omega)$, so $\nu(\omega)=\nu_0\,\omega\lambda(1)/\lambda(\omega)$, and
+$\omega(b-c)\ge b\omega-c$ for $c=2\ell+p$ and $\omega\le1$ (\lean{throughput_amplification}).
+\hfill$\square$
+
+\section{Sequestration, the window and biomass}\label{app:F}
+
+\paragraph{Proof of Theorem~\ref{thm:washout}.}
+(i) Successive attempts form a renewal process. An attempt reaches the fraction $\min(F,1)$ of the
+template, $F\sim{\rm Exp}(\beta)$, taking time $k\min(F,1)/v$, and sequesters $kF\,\mathbf 1\{F<1\}$
+units. With $E=e^{-\beta}$, $\E\min(F,1)=(1-E)/\beta$ and $\E F\mathbf 1\{F<1\}=(1-E)/\beta-E$. By the
+renewal-reward theorem the long-run flux is
+\[
+ v\,\frac{(1-E)/\beta-E}{(1-E)/\beta}=v\Bigl(1-\frac{\beta}{e^\beta-1}\Bigr)
+\]
+(\lean{Jseq_renewal}), and $k$ has cancelled. Since $e^\beta-1>\beta$, $0<J_\seq<v$
+(\lean{Jseq_pos}, \lean{Jseq_lt}). The secant slope $(e^\beta-1)/\beta$ of the strictly convex
+exponential is strictly increasing, so $\beta/(e^\beta-1)$ is strictly decreasing and $J_\seq$
+strictly increasing (\lean{Jseq_strictMonoOn}). With per-site
+abort probability $p_a=\beta/k$ the discrete flux is $v\,p_a\bar n_{\rm ab}$, with $\bar n_{\rm ab}$
+the mean aborted length, and it converges to $J_\seq$ as $k\to\infty$.
+
+(ii) In mean field, oligomer mass gains $N_TJ_\seq\,\omega(m)$ and loses $\gamma_\rec O$, and
+conservation gives $O=S_0-m$. At stationarity $f(m^*)=S_0$ with $f(m)=m+N_TJ_\seq\,\omega(m)/
+\gamma_\rec$, which is strictly increasing, so $m^*$ is unique. Then $m^*<m_\crit$ iff
+$S_0<f(m_\crit)$ iff $\gamma_\rec<N_TJ_\seq\,\omega_\crit/(S_0-m_\crit)$. Since $f(0)=0<S_0$,
+$m^*>0$ (\lean{washout}). \hfill$\square$
+
+\paragraph{Proof of Theorem~\ref{thm:dilemma}.}
+By Theorem~\ref{thm:abort}(i) the junk rate decreases and the master rate increases in $\alpha$,
+while $r_C$ is constant, so the set where junk does not have the largest rate is an interval
+$[\alpha_{\min},1]$. The map $\alpha\mapsto\gamma_\crit(\alpha)$ is $J_\seq(c\alpha)$ times a positive
+constant, hence strictly increasing. If $\alpha_2$ is viable and
+$\alpha_{\min}\le\alpha\le\alpha_2$ then $\gamma_\crit(\alpha)\le\gamma_\crit(\alpha_2)<\gamma_\rec$,
+so $\alpha$ is viable; hence the viable set is an interval starting at $\alpha_{\min}$, nonempty
+iff $\alpha_{\min}$ itself is viable. At $\gamma_\rec=0$ no $\gamma_\crit(\alpha)\ge0$ is smaller
+(\lean{abortion_window}). \hfill$\square$
+
+\paragraph{Proof of Proposition~\ref{prop:biomass}.}
+(i) Conservation gives $m\ge M_{\rm tot}-K_CN-B_{\max}-O_{\max}\ge m_\crit$, and $\omega$ is
+increasing (\lean{no_starvation_of_surplus}). (ii) At the moment
+of division the compartment holds $N$ units and the template $k$, which must not exceed $M_{\rm
+tot}$ (\lean{division_needs_template_surplus}); the gap between (i) and (ii) at $K=2$ is
+$k+m_\crit$, which is $o(kM)$ because $N=2k_CM$ grows with $M$. (iii) Each abort sequesters at least
+one unit for ever when $\gamma_\rec=0$, so at most $M_{\rm tot}$ aborts occur
+(\lean{finite_aborts}). Each incorporation aborts independently with probability $p_a>0$, and
+$(1-p_a)^n\to0$, so infinitely many incorporations
+would force infinitely many aborts; incorporations therefore cease almost surely. Either the
+templates are gone or $m=0$, and in the uniform topology $m=0$ sets every rate to zero.
+\hfill$\square$
+
+\section{Concentration and numerical methods}\label{app:G}
+
+\paragraph{Proof of Proposition~\ref{prop:conc}.}
+The oligomer number $n$ jumps up at rate $\lambda(n)$ and down at rate $\gamma n$, so it is a
+birth--death chain on $\{0,\dots,\lfloor\Omega s_0/l_0\rfloor\}$ and detailed balance gives the
+ratio. Since $m=\Omega s_0-l_0n$ decreases in $n$ and $\omega$ increases in $m$, $\lambda(n)$ is
+decreasing (\lean{oligomer_rate_antitone}), so $\log\pi(n+1)-\log\pi(n)$ is decreasing and $\pi$
+is log-concave (\lean{stationary_logConcave}). Put $u=n/\Omega$
+and $\hat\omega(z)=z/(z+\kappa)$, so that $\omega(m)=\hat\omega(m/\Omega)$. Summing the ratios,
+\[
+ \log\pi(\lfloor\Omega u\rfloor)=\Omega\,\mathcal F(u)+O(\log\Omega),\qquad
+ \mathcal F(u)=\int_0^u\log\frac{\tilde c\,\hat\omega(s_0-l_0u')}{\gamma\,l_0u'}\,du' ,
+\]
+up to normalization. The integrand is strictly decreasing and vanishes where
+$\gamma l_0u'=\tilde c\,\hat\omega(s_0-l_0u')$, which is the mean-field balance of
+Theorem~\ref{thm:washout}(ii); so $\mathcal F$ is strictly concave with its maximum at the mean-field
+point $u^*$. If $\gamma\ne\gamma_\crit$ then $m_\crit$ corresponds to some $u_c\ne u^*$, and the
+stationary probability of the far side of $u_c$ is at most
+$(\Omega s_0/l_0+1)\exp\{-\Omega(\mathcal F(u^*)-\mathcal F(u_c))+O(\log\Omega)\}$. \hfill$\square$
+
+The tail probabilities quoted in Section~\ref{sec:stock} are exact sums of the stationary law at
+$s_0=l_0=\tilde c=1$, $\kappa=0.05$, so that $m_\crit/\Omega=0.2833$ and $\gamma_\crit=1.186$.
+
+\paragraph{Simulators.} All simulations use exact event-driven (Gillespie) algorithms with fixed
+seeds. (1) The two-position joint chain is solved as a sparse linear system. (2) Invasion: $K=400$
+positions, $1000$ runs per point, Erlang($6$) clocks, resident compartments started at their
+stationary phases. (3) The reactor of Appendix~D. (4) The shared-stock compartment simulator: one or
+more Paper I compartments ($k_C=2$ slots, benchmark chemistry, $M=15$ to $40$) with templates of
+length $20$, $v=10$, $K_m=20$, $M_{\rm tot}=600$ and recycling at rate $\gamma_\rec$, in the uniform
+or selective topology, $20$ to $200$ replicates. (5) A site-level abortion simulator for $J_\seq$
+($k=20$ and $200$, $T=4000$ and $40000$, three seeds). (6) The extensive-count integration of
+Paper I's shared-volume equations along the ray (LSODA, relative tolerance $10^{-11}$).
+
+\paragraph{Worked examples.} With $c=-n\log(1-\varepsilon_0)$ and $q=e^{-c}$, the master wins iff its
+rate exceeds both $\log2$ and the junk rate. Without abortion the rates are \eqref{eq:EL}; with
+abortion, Theorem~\ref{thm:abort}; with trapping, the master rate is \eqref{eq:duplex} with
+$\pi_{\rm ok}=0$ and junk, which copies with the same chemistry, survives and releases a copy with
+the same probability $1-(1-q)\pi_{\rm err}$, so its rate is $(\nu/\sigma)\log(2(1-(1-q)\pi_{\rm
+err}))$. The longest heritable length $n_{\max}$ is the root in $n$ of the winning margin. For the
+ribozyme, mismatches form a Poisson stream of intensity $\varepsilon_{\rm all}$ per site, of which
+the non-aborting fraction $1-\alpha$ survives into full-length products, so
+$\varepsilon_{\rm fl}=(1-\alpha)\varepsilon_{\rm all}$. The recycling rule of
+Table~\ref{tab:protocol} follows from \eqref{eq:gcrit} with $S_0-m_\crit=R\,N_Tn$: then
+$\gamma_\rec>\gamma_\crit$ iff $1/\gamma_\rec<R\,(n/v)/(\omega_\crit J_\seq/v)$.
+
+\section{Declaration map}\label{app:H}
+
+The Lean package has three parts. \texttt{Challenge.lean} contains the definitions and the 71
+theorem statements, \texttt{Solution.lean} repeats them with proofs, and the proofs live in the
+library \texttt{GeneticTakeoverProof}, one module per topic. All names below are in the namespace
+\texttt{GeneticTakeover}. The definitions match the text as follows.
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.36\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Text & Lean definition\\\midrule
+$S(x,y)$, $\Delta_j$, tie rule & \lean{S}, \lean{divBefore}, \lean{Tie}, \lean{weight}\\
+$S(x^-,y)$, $S(x^+,y)$, $S(x,y)$ at $x=p/d$ & \lean{Sm}, \lean{Sp}, \lean{St}, with \lean{blockS},
+\lean{Dminus}, \lean{Dplus}\\
+$\Xi^\infty$, $\Psi_*^\infty$, $\Psi_*^\infty$ at $\sigma=\infty$, $\Psi_\prot^\infty$ & \lean{race},
+\lean{psiU} (via \lean{lawU}), \lean{psiUInert}, \lean{psiP}\\
+$q_u(\nu,\sigma)$, $q_u(\nu,\infty)$, $q_p(\nu)$ & \lean{qU}, \lean{qUInert}, \lean{qP}, via
+\lean{critical}\\
+$r_C$, $r_M$, $r_U$ of \eqref{eq:EL} & \lean{rateC}, \lean{rateM}, \lean{rateU}\\
+$\theta_M$, $\theta_U$, $e_U$, the seeding quadratic & \lean{thetaM}, \lean{thetaU},
+\lean{extinct}, \lean{seedQuad}\\
+$q_{{\rm cat},k}$, $\Phi$ & \lean{qcat}, \lean{Phi}\\
+$p_n$, first-step equation, $C_K(q)$ & \lean{upProb}, \lean{Harmonic}, \lean{ceiling}\\
+$x_M^*$ of \eqref{eq:share}, $g$ & \lean{shareM}, \lean{gK}\\
+$r_M$ of \eqref{eq:duplex} & \lean{rateDuplex}\\
+$\omega(m)$, $\nu(\omega)$, $J_\seq$ & \lean{activity}, \lean{nuSel}, \lean{Jseq}\\
+$f(m)$ of Appendix~F, $\gamma_\crit(\alpha)$ & \lean{balance}, \lean{gammaCrit}\\\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.2\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.14\linewidth}@{}}
+\toprule
+Statement & Lean theorems & Module\\\midrule
+Thm~\ref{thm:laws} & \lean{S_nat}; \lean{S_rat}; \lean{tendsto_S_left}, \lean{tendsto_S_right} &
+Floor; Laws; Block\\
+Thm~\ref{thm:floor}(i), Lemma~\ref{lem:firststep} & \lean{race_le_fidelity_chain},
+\lean{master_le_fidelity_chain}; \lean{floor_laws}, \lean{half_le_qU} & Floor; Main\\
+Thm~\ref{thm:floor}(ii)--(iv) & \lean{tendsto_psiU_fidelity}, \lean{race_neutral},
+\lean{tendsto_psiP_one}, \lean{protected_beats_floor}; \lean{neutral_critical_limit} &
+Floor; Main\\
+Thm~\ref{thm:window}(i) & \lean{S_mono_x}, \lean{S_mono_y}, \lean{psiU_mono_q},
+\lean{psiU_mono_nu}, \lean{psiU_mono_sigma}, \lean{psiP_mono_q}, \lean{psiP_mono_nu} & Laws\\
+Thm~\ref{thm:window}(ii)--(iv), Lemma~\ref{lem:cert}, Table~\ref{tab:cert} &
+\lean{window_sigma_three_halves}, \lean{window_sigma_two}, \lean{window_sigma_ge_three},
+\lean{window_inert}, \lean{no_window_neutral}, \lean{window_witness} & Window\\
+Thm~\ref{thm:junk}, error threshold & \lean{junk_top_iff}, \lean{seeding},
+\lean{junk_beats_master_of_neutral}, \lean{compartments_clear}, \lean{qcat_one},
+\lean{qcat_ge_long}, \lean{tendsto_qcat} & Reactor\\
+Thm~\ref{thm:abort} & \lean{Phi_existsUnique}, \lean{xM_lt_of_lt}, \lean{xU_lt_of_lt},
+\lean{abortion_full}, \lean{junk_wins_neutral}, \lean{master_beats_junk_full},
+\lean{master_beats_junk_upward}, \lean{alpha_eff_ge} & Abortion\\
+Thm~\ref{thm:ceiling} & \lean{dirichlet_exists}, \lean{dirichlet_value};
+\lean{dominated_le_ceiling}, \lean{ceiling_two}, \lean{ceiling_le_pow}, \lean{tendsto_ceiling} &
+Main; Ceiling\\
+Thm~\ref{thm:share} & \lean{tendsto_share}, \lean{share_of_ratio}, \lean{rateU_lt_rateM_iff},
+\lean{share_bounds} & Reactor\\
+Thm~\ref{thm:duplex} & \lean{duplex_euler_lotka}, \lean{duplex_symmetric},
+\lean{duplex_mismatch_only}, \lean{duplex_all_mismatches} & Reactor\\
+Thm~\ref{thm:clock} & \lean{uniform_jump_invariant}, \lean{ray_growth_exact},
+\lean{benchmark_threshold}, \lean{fixed_volume_equilibrium}, \lean{throughput_amplification} &
+Stock\\
+Thm~\ref{thm:washout} & \lean{Jseq_renewal}, \lean{Jseq_pos}, \lean{Jseq_lt},
+\lean{Jseq_strictMonoOn}, \lean{washout} & Stock\\
+Thm~\ref{thm:dilemma} & \lean{abortion_window} & Stock\\
+Prop.~\ref{prop:biomass} & \lean{no_starvation_of_surplus},
+\lean{division_needs_template_surplus}, \lean{finite_aborts} & Stock\\
+Prop.~\ref{prop:conc} & \lean{stationary_logConcave}, \lean{oligomer_rate_antitone} & Stock\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Not formalized.} Proposition~\ref{prop:decomp} and the long-template limit
+(Appendix~A); Theorem~\ref{thm:fluid} and the renewal and branching arguments (Appendix~C),
+including Theorem~\ref{thm:abort}(iv) and the derivation of the rate equations; the comparison
+of the reactor with a birth--death chain and the equality case in Theorem~\ref{thm:ceiling}
+(Appendix~D); the finite-$k$ share formula; the time change in Theorem~\ref{thm:clock}(i), the
+persistence of the ray and the contrast thresholds; the renewal-reward theorem and the
+mean-field balance (Appendix~F); the almost-sure statements of
+Proposition~\ref{prop:biomass}(iii); detailed balance and the exponential concentration in
+Proposition~\ref{prop:conc} (Appendix~G); and all numerical evidence. Every formal theorem
+depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.

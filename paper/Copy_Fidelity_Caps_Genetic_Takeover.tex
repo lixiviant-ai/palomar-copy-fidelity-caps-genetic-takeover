@@ -1,0 +1,1175 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,graphicx,tabularx}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{.35em plus .1em}
+\setlength{\parindent}{1.2em}
+\emergencystretch=1.5em
+\raggedbottom
+\graphicspath{{figures/}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\prho}{p_{\rho}}
+\DeclareUrlCommand\lean{\urlstyle{tt}\def\UrlBreaks{\do\_\do\.}}
+\newcommand{\formal}[1]{\par\smallskip\noindent{\small\textit{Formal status.} #1}\par\smallskip}
+\newcommand{\crit}{\mathrm{crit}}
+\newcommand{\rec}{\mathrm{rec}}
+\newcommand{\prot}{\mathrm{prot}}
+\newcommand{\seq}{\mathrm{seq}}
+\newcommand{\spec}{s_{\mathrm{spec}}}
+\newcommand{\scope}[1]{\paragraph{Scope.}#1}
+
+\title{\bfseries Copy Fidelity Caps Genetic Takeover\\
+When a Template's Errors Can Replace It}
+\author{}
+\date{December 7, 2026}
+\hypersetup{pdftitle={Copy Fidelity Caps Genetic Takeover When a Template's Errors Can Replace It},
+pdfauthor={}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A template that copies itself makes errors, and in a shared reactor an erroneous copy is a
+molecule like any other: it can take the place of the template that made it. A companion paper
+(Paper I) set a digital template against a compositional compartment, which inherits the
+relative abundances of small autocatalytic molecules rather than a sequence, but protected the
+template's master copy from replacement by its own errors. We remove that protection. In a
+reactor of two positions, each holding one replicator, the master's chance of taking both
+positions first is then at most its copy fidelity $q$, for every compositional chemistry,
+template length and copying speed: no speed rescues a fidelity of one half or less. Removing
+protection nevertheless helps in a narrow window of throughput $\nu$, the number of genome
+lengths the template copies per compartment doubling, just above $\nu=1$. The window ends at an
+exact rational throughput, $5/4$, $4/3$ or $3/2$ when mutant copies are $3/2$, $2$ or at least $3$
+times slower than the master, and it does not exist when they are as fast. In a large reactor the
+competition becomes linear after a time change, and the type with the largest long-run growth
+rate wins, without cycles or bistability. Defective copies that replicate without carrying
+information (junk) erase both hereditary architectures exactly when they outgrow both, and a
+master too error-prone to persist can still seed this outcome. Between these scales the master's
+chance of filling $K$ positions obeys a gambler's-ruin ceiling that depends only on $q$ and $K$,
+and a master that wins a large reactor makes up less than a fraction $q$ of its own
+quasispecies. Copies that stay paired with their template impose a further fidelity floor that
+speed cannot lift. Aborting a copy at its first mismatch restores protection, but every aborted
+strand locks up monomer, so on a finite shared stock the useful abortion probabilities form an
+interval, which closes when aborted strands are not recycled. Monomer scarcity that slows only
+the monomer-consuming steps stops the growth of a compartment held at fixed osmotic pressure
+below an exact activity threshold ($17/20$ for the benchmark chemistry); such a compartment
+shrinks with its word intact, whereas one of fixed volume persists and forgets its word. Two
+worked laboratory examples turn these results into length ceilings and four decisive
+measurements. Every formula-level statement is checked in Lean~4 with Mathlib; the reductions of
+the stochastic and fluid models to these formulas are conventional proofs, and each result is
+marked accordingly.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Every known organism stores its hereditary information in sequence templates, but a template
+copies itself site by site and makes errors as it does so. Before templates there may have been
+compositional inheritance, in which a growing compartment passes on the relative abundances of a
+set of mutually catalytic species rather than a sequence \cite{segre,vasas}. The replacement of
+one hereditary system by another is what Cairns-Smith called a genetic takeover \cite{cairns}.
+Paper I \cite{paperI} built a reversible, thermodynamically consistent model of a compositional
+compartment and asked when a digital template appearing among such compartments would take
+over. The two compete in a reactor of $K$ \emph{positions}, each holding one replicator, either a
+compartment or a template, and every newborn replaces the occupant of a randomly chosen
+position; the smallest case, $K=2$, is a duel. Paper I's answer was that the copying clock
+matters more than raw fidelity: a template that cannot incorporate one genome length per
+compositional doubling loses most encounters even if it never errs. That result assumed, in the
+template's favour, that the master copy is protected: its own erroneous copies are discarded and
+never displace it.
+
+Protection is a strong assumption. In a shared reactor a copy is a molecule like any other, and
+an erroneous copy can occupy the place that its parent held. This paper removes the assumption
+and asks five questions.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item In two positions, how much does protection matter? We show that it sets a fidelity floor
+that no throughput can lift (Theorem~\ref{thm:floor}), and that removing it nevertheless
+\emph{helps} in an exactly certified window just above the throughput at which the template
+first outpaces the compartment (Theorem~\ref{thm:window}).
+\item In a large reactor, who wins? A time change turns the competition into a linear,
+triangular renewal system (Theorem~\ref{thm:fluid}). Junk templates, which copy themselves but
+carry no word, take over and erase both architectures in an explicit region
+(Theorem~\ref{thm:junk}), and aborting copies at mismatches closes it (Theorem~\ref{thm:abort}).
+\item How do the two-position and reactor answers fit together? A gambler's-ruin ceiling
+interpolates between them (Theorem~\ref{thm:ceiling}), the reactor winner is a quasispecies in
+which the master is a minority whenever $q\le\tfrac12$ (Theorem~\ref{thm:share}), and copies
+that stay paired with their templates impose a second floor (Theorem~\ref{thm:duplex}).
+\item What changes when both architectures draw on one finite stock of monomer? A common
+activity factor only slows the clock; a factor on the monomer-consuming steps alone breaks it
+(Theorem~\ref{thm:clock}). Aborted copies sequester monomer at an explicit rate, and abortion
+that suppresses junk can wash out compartments (Theorems~\ref{thm:washout}
+and~\ref{thm:dilemma}).
+\item What should be measured? Two worked examples, one nonenzymatic and one ribozyme-based,
+turn the theorems into length ceilings and identify four quantities that decide the outcome
+(Section~\ref{sec:lab}).
+\end{enumerate}
+The classical error threshold goes back to Eigen \cite{eigen}; stalling after mismatches was
+proposed to soften it by Rajamani et al.\ \cite{rajamani}, and the cascade of slow, inaccurate
+extension after an error was measured by Leu et al.\ \cite{leu} and analysed as a kinetic error
+filter by G\"oppel et al.\ \cite{goppel}. Our contribution is to place these mechanisms in a
+competition with a compositional architecture on a common clock and a common stock, and to
+separate what is exact from what is a limit or a numerical observation.
+Table~\ref{tab:master}, placed after the model is set up in Section~\ref{sec:model}, lists every
+result with its matching limitation.
+
+\section{The model}\label{sec:model}
+
+\subsection{Compositional compartments}
+We use the compartment of Paper I without change. Each of $k_C$ slots holds two resident
+species $X_i$ and $Y_i$; all slots share a fuel $F$ and a waste $W$ held at fixed activities,
+and the reactions are
+\begin{equation}\label{eq:network}
+ F+X_i\rightleftharpoons 2X_i,\qquad F+Y_i\rightleftharpoons 2Y_i,\qquad
+ X_i+Y_i\rightleftharpoons 2W,\qquad X_i\rightleftharpoons Y_i .
+\end{equation}
+Each resident catalyses its own formation, the two residents of a slot annihilate one another
+into waste, and a slow mirror exchange converts one into the other. Time is measured in units of
+the fuel reaction; pair annihilation has relative coefficient $h>1$, mirror exchange $\ell>0$,
+and $b$ is the fuel-to-waste activity ratio. We write $H=(h+1)/2$ and $J=(h-1)/2$. The sign of
+$x_i-y_i$ is the sign of slot $i$, and the vector of signs is the \emph{word} of the
+compartment. Each slot is a fuel-driven bistable switch: autocatalysis amplifies whichever
+resident is in excess and pair annihilation removes the minority. A compartment of $k_C$ slots
+therefore stores $k_C$ bits in its composition, with no polymer sequence.
+
+A compartment is a phase at fixed osmotic pressure $D$; averaging mass-action rates over its
+fluctuating volume gives, for $X_i$ with count $x_i$ among $n$ residents, birth $bx_i$, loss
+$Dx_i(x_i-1)/n$, mirror exchange $\ell x_i$, pair input $h(n+1)/D$ and pair loss $hDx_iy_i/n$
+(Paper I, eq.~(2)). It starts with $M$ molecules per slot and divides when its count reaches
+$N=2k_CM$, each molecule joining one of two daughters with probability $\tfrac12$. At fixed
+pressure the volume follows the molecule count, so concentrations stay put as the compartment
+grows; in a fixed volume they do not, and Section~\ref{sec:stock} shows that the two geometries
+respond to monomer scarcity in opposite ways. In a fixed volume one slot obeys, with resident concentration $p=x+y$ and signed concentration $d=x-y$,
+\begin{equation}\label{eq:slot}
+ d'=d\,(b-2\ell-p),\qquad p'=bp-Hp^2+Jd^2+2h ,
+\end{equation}
+and a contrast $\rho=d/p$ can be held only above the concentration
+\begin{equation}\label{eq:prho}
+ \prho=\frac{2\bigl(\ell+\sqrt{\ell^2+h(h-1)(1-\rho^2)}\bigr)}{(h-1)(1-\rho^2)} .
+\end{equation}
+With $B=b-2\ell$, $JB>2\ell$ and $Z=B^2-4(\ell B+h)/(h-1)>0$, the polarized equilibrium $p=B$,
+$d^2=Z$ attracts each open sign sector (Paper I, Theorem~1). When all slots share one phase of
+total concentration $D=k_Cp$, a compartment that carries a word grows along a \emph{polarized
+ray}: concentrations stay at $P_i=p$, $S_i=\pm s$ while all counts grow at rate $\lambda$, where
+\begin{equation}\label{eq:alam}
+ a=Jp-2\ell-\frac{2h}{p},\qquad \lambda=b-2\ell-p,\qquad s^2=\frac{pa}{J}.
+\end{equation}
+Inheritance over many divisions is exponentially reliable in $M$ exactly when $a>0$ and
+$\lambda>0$ (Paper I, Theorem~2). Our benchmark is Paper I's: $h=3$, $\ell=1/8$, $b=5$, $p=4$,
+for which $a=9/4$, $\lambda=3/4$ and $s=3$. In the limit of large copy number a compartment divides
+after a deterministic period $\tau_C$, which we take as the unit of operational time.
+
+\subsection{Templates without protection}
+A master template $T_*$ copies itself one unit at a time at rate $v$; a copy of length $k$ is
+complete after $k$ incorporations. Each site is copied correctly with probability
+$\spec/(1+\spec)$, where $\spec$ is the site specificity of the copying chemistry, so a complete
+copy is faithful with probability $q=[\spec/(1+\spec)]^k$. An unfaithful copy is a \emph{mutant}
+$T_m$. Mutants copy themselves at rate $v/\sigma$ with $\sigma\in(0,\infty]$, and every copy of a
+mutant is a mutant: there is no back-mutation. Mutants occupy positions and replicate but carry no
+word, and we call them \emph{junk}. The \emph{throughput} $\nu=v\tau_C/k$ is the number of genome
+lengths the master incorporates per compositional doubling (Paper I).
+
+Every newborn, whether a compositional daughter or a completed copy, replaces the occupant of a
+uniformly chosen position. Paper I discarded erroneous copies aimed at the master's own position.
+Here nothing is discarded: an erroneous copy aimed at its parent overwrites the master, and one
+aimed at the neighbour overwrites whatever is there. An overwritten template loses its partial
+progress. A faithful copy aimed at its own parent changes nothing.
+
+\subsection{Two observables}
+In a reactor of \emph{two positions} we start from one compositional compartment $C$ and one
+master and record which architecture first holds both positions. We write $\Psi_*$ for the
+probability that two masters are reached first, and $\Psi_\prot$ for Paper I's protected
+analogue. In a reactor of \emph{$K$ positions} we record the long-run composition, and as
+$K\to\infty$ each type is summarized by its Euler--Lotka rate: the compartment's $r_C$ solves
+$2\varphi_C(r)=1$, the master's $r_M$ solves $\varphi_T(r)=1/(1+q)$ and junk's $r_U$ solves
+$\varphi_T(\sigma r)=\tfrac12$, where $\varphi_X(r)=\E e^{-rT_X}$ is the Laplace transform of a
+life-history period. In a large reactor a newborn almost never lands on its own parent, so a
+master that completes a copy is still there to start the next one: each completion leaves the
+parent and, with probability $q$, a faithful daughter, and the fidelity enters as $\log(1+q)$
+rather than as $q$. In two positions, by contrast, half of all copies land on the parent. For long
+templates
+\begin{equation}\label{eq:EL}
+ r_C=\log2,\qquad r_M=\nu\log(1+q),\qquad r_U=\nu\log2/\sigma ,
+\end{equation}
+and at length $k$ the template rates are $v((1+q)^{1/k}-1)$ and $(v/\sigma)(2^{1/k}-1)$.
+
+\subsection{A finite stock of monomer}
+Both architectures are built from one stock of $M_{\rm tot}$ units. Every resident molecule and
+every symbol of every finished or unfinished copy is a unit, and conservation reads
+$m=M_{\rm tot}-n_C-B_T-O$, where $m$ is the free stock, $n_C$ the compositional mass, $B_T$ the
+template-bound mass and $O$ the mass held in aborted oligomers. A copy may abort at a mismatch:
+mismatches arrive along a copy as a Poisson stream of intensity $c$, so $q=e^{-c}$, and each
+aborts the copy with probability $\alpha$. Aborted oligomers return their units to the free stock
+at rate $\gamma_\rec$ each. Monomer-consuming steps run at activity
+$\omega(m)=m/(m+K_m)$; Paper I wrote this activity $\alpha(F)$, and we write $\omega$ to keep $\alpha$
+for abortion. In the \emph{uniform} topology every configuration-changing rate carries
+$\omega(m)$; in the \emph{selective} topology only births $F+X\to2X$ and template
+incorporations do. Figure~\ref{fig:concept} shows the whole model.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=.92\linewidth]{fig1_concept.pdf}
+\caption{The model and its regimes. \textbf{A}, a reactor of $K$ positions holds compositional
+compartments $C$ (division period $1$), master templates $T_*$ (throughput $\nu$) and junk
+templates $T_m$ (throughput $\nu/\sigma$). A master copy is faithful with probability $q$; a
+copy may remain paired with its template (probability $\pi$), producing a dead duplex, or abort
+at a mismatch (probability $\alpha$), sequestering an oligomer. Oligomers are recycled into the
+free monomer stock at rate $\gamma_\rec$. \textbf{B}, the five regimes of a large reactor and the
+results that govern them.}
+\label{fig:concept}
+\end{figure}
+
+Throughout, time is \emph{operational}: in Paper I's construction all rates carry the same
+activity factor, and the time change $du=\omega(m_t)\,dt$ removes it from the order of events
+(Paper I, Prop.~F.1). Sections~\ref{sec:two}--\ref{sec:bridge} work in operational time, and
+Section~\ref{sec:stock} asks when this time change fails.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X l@{}}
+\toprule
+& Positive statement & Matching limitation & Formal\\\midrule
+Thm~\ref{thm:floor} & $\Psi_*\le q$ in two positions, every chemistry, length and throughput &
+sharp only as $\nu,\sigma\to\infty$; neutral mutants raise the floor to $0.579$ & Lean\\
+Thm~\ref{thm:window} & removing protection helps exactly for $1<\nu<\nu_x(\sigma)$ &
+no window at $\sigma=1$; needs both clocks concentrated & Lean\\
+Thm~\ref{thm:fluid} & reactor winner is the largest Euler--Lotka rate; no cycles, no
+bistability & deterministic limit $K\to\infty$ & conv.\\
+Thm~\ref{thm:junk} & junk takeover iff $\nu>\sigma$, $q<2^{1/\sigma}-1$; seeding by a subcritical
+master & $\sigma\le1$: junk wins at every $q<1$ & Lean\\
+Thm~\ref{thm:abort} & abortion at mismatches restores protection & $\sigma=1$: junk wins for
+every $\alpha<1$ & Lean, part\\
+Thm~\ref{thm:ceiling} & $K$-position ceiling, $=q$ at $K=2$, $\to1,\tfrac12,0$ & sharp only for
+inert mutants and frozen compartments & Lean\\
+Thm~\ref{thm:share} & master share $x_M^*$ of a winning quasispecies & always $x_M^*<q$ &
+Lean, part\\
+Thm~\ref{thm:duplex} & paired copies: $r_M=\nu\log(1+q-2q\pi_{\rm ok}-(1-q)\pi_{\rm err})$ &
+floor $q>\pi/(1-\pi)$ that no throughput lifts & Lean\\
+Thm~\ref{thm:clock} & uniform activity only slows the clock; exact rate $b\omega-2\ell-p$ &
+selective activity stops growth below $\omega=17/20$ & Lean, part\\
+Thm~\ref{thm:washout} & sequestration flux $v(1-\beta/(e^\beta-1))$; washout iff
+$\gamma_\rec<\gamma_\crit$ & mean-field stock & Lean\\
+Thm~\ref{thm:dilemma} & viable abortion probabilities form an interval & empty at
+$\gamma_\rec=0$ & Lean\\
+Prop.~\ref{prop:biomass} & surplus $k+m_\crit=o(kM)$ suffices at $K=2$; finite aborts &
+$\gamma_\rec=0$ stops all copying & Lean, part\\
+Prop.~\ref{prop:conc} & explicit log-concave stationary stock; exponential concentration &
+other masses at their means & Lean, part\\\bottomrule
+\end{tabularx}
+\caption{Master summary. ``Lean'' means that every assertion the statement makes about the
+formulas of Sections~\ref{sec:two}--\ref{sec:stock} is checked in Lean~4 (Section~\ref{sec:formal});
+``Lean, part'' means that some assertions are checked and the rest have conventional proofs;
+``conv.'' means a conventional proof only. In every row the reduction of the stochastic or fluid
+model to its formula is a conventional proof in the appendix. Each result carries a
+\emph{formal status} note, and Appendix~H maps every statement to its declarations.}
+\label{tab:master}
+\end{table}
+
+\section{Two positions without protection}\label{sec:two}
+
+Let $Q_C$ be the subgenerator of the compositional chain killed at the first division whose
+daughter lands on the template's position, and let $R=v(vI-Q_C)^{-1}$ be its resolvent at the
+master's incorporation rate. Then $(R^k)_{x\cdot}$ is the law of the compositional state when the
+master completes a copy, on the event that the compartment has not yet displaced it.
+
+\begin{proposition}[Exact decomposition]\label{prop:decomp}
+For every compositional chain and all $k$, $M$, $v$ and $\sigma$,
+\begin{equation}\label{eq:decomp}
+ \Psi_*=\Bigl[I-\tfrac q2R^k\Bigr]^{-1}\Bigl(\tfrac q2+\tfrac{1-q}2\,\Xi\Bigr)R^k\mathbf 1,\qquad
+ \Xi=\frac{(q/2)\,a_0}{1-(1-q)a_0/2},
+\end{equation}
+where $\Xi$ is the master's chance of winning the compartment-free race against a mutant and
+$a_0$ is the progress-zero entry of $[I-\tfrac q2R_T^k]^{-1}R_T^k\mathbf 1$, with $R_T$ the
+resolvent of the mutant's progress chain killed when a mutant completion lands on the master
+(Appendix~A). The subproblem in
+which a mutant faces the compartment is Paper I's protected problem at fidelity one and rate
+$v/\sigma$.
+\end{proposition}
+
+At each master completion the copy is faithful and aimed at the compartment with probability
+$q/2$ (the master holds both positions), faithful and aimed at itself with probability $q/2$
+(nothing changes), unfaithful and aimed at itself with probability $(1-q)/2$ (the master is lost),
+or unfaithful and aimed at the compartment with probability $(1-q)/2$ (master and mutant race).
+A direct solve of the joint chain, with both progress counters and up to 330 compositional states
+of the benchmark chemistry, agrees with \eqref{eq:decomp} to $3.2\times10^{-15}$ in twenty test
+cases.
+
+\formal{Conventional (Appendix~A). The first-step inequalities that the proof of
+Theorem~\ref{thm:floor}(i) takes from it are checked in Lean for an arbitrary finite
+substochastic kernel.}
+
+\begin{theorem}[Long-template laws]\label{thm:laws}
+Let $M\to\infty$ and then $k\to\infty$ at fixed $\nu$ and $\sigma$. For $x>0$ and $0\le y<1$ put
+\begin{equation}\label{eq:S}
+ S(x,y)=\sum_{j\ge1}y^{j-1}\,\E\,2^{-\Delta_j},\qquad \Delta_j=\#\{g\ge1:\ gx<j\},
+\end{equation}
+where an exact coincidence $gx=j$ is counted with probability one half. Then
+\begin{equation}\label{eq:psi}
+ \Psi_*^\infty=\Bigl(\frac q2+\frac{1-q}2\,\Xi^\infty\Bigr)S\bigl(\nu,\tfrac q2\bigr),\qquad
+ \Xi^\infty=\frac{(q/2)\,S(\sigma,q/2)}{1-(1-q)\,S(\sigma,q/2)/2},\qquad
+ \Psi_\prot^\infty=\frac q2\,S\bigl(\nu,1-\tfrac q2\bigr).
+\end{equation}
+For integer $n$, $S(n,y)=\bigl[(1-y^{n-1})/(1-y)+\tfrac34y^{n-1}\bigr]/(1-y^n/2)$. For rational
+$x=p/d$ in lowest terms, $\Delta_{j+p}=\Delta_j+d$, and the one-sided limits are
+\begin{equation}\label{eq:block}
+ S(x^\pm,y)=\frac{\sum_{j=1}^{p}y^{j-1}2^{-\Delta_j^\pm}}{1-y^p2^{-d}},\qquad
+ \Delta_j^-=\Bigl\lfloor\frac{jd}p\Bigr\rfloor,\quad \Delta_j^+=\Bigl\lceil\frac{jd}p\Bigr\rceil-1,
+\end{equation}
+with $S(x,y)$ their average.
+\end{theorem}
+
+Here $\Delta_j$ counts the compositional divisions that precede the master's $j$th completion,
+each of which displaces the master with probability $\tfrac12$. In the race, the mutant's
+completions play the role of the divisions, at multiples of $\sigma$ in units of master attempts.
+
+\formal{Lean defines $S$, the block sums and the three laws exactly as in \eqref{eq:S},
+\eqref{eq:psi} and \eqref{eq:block}, and checks the integer formula (\lean{S_nat}), the
+average of the block sums at every rational $x=p/d$, in lowest terms or not (\lean{S_rat}),
+and both one-sided limits (\lean{tendsto_S_left}, \lean{tendsto_S_right}). Conventional: the
+limit $M\to\infty$, then $k\to\infty$, that turns Proposition~\ref{prop:decomp} into
+\eqref{eq:psi} (Appendix~A).}
+
+\begin{theorem}[Fidelity floor]\label{thm:floor}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[\textup{(i)}] For every compositional chain, every $k,M,v$ and every $\sigma\in(0,\infty]$,
+$\Xi\le q$ and $\Psi_*(x)\le q$ at every compositional state $x$. An unprotected master with
+$q\le\tfrac12$ never has the better chance, whatever its throughput.
+\item[\textup{(ii)}] The bound is sharp: $\Psi_*^\infty\to q$ as $\nu\to\infty$ and
+$\sigma\to\infty$.
+\item[\textup{(iii)}] If mutants copy as fast as the master ($\sigma=1$), then
+$\Xi^\infty=3q/(5+q)$, and the critical fidelity is at least $(19-\sqrt{241})/6=0.5793\ldots$,
+the root of $3q^2-19q+10$, at every $\nu>1$ and tends to it as $\nu\to\infty$.
+\item[\textup{(iv)}] By contrast, the protected master has $\Psi_\prot^\infty\to1$ as $\nu\to\infty$
+for every $q>0$; at $\nu=2$ and $q=\tfrac12$, $\Psi_\prot^\infty=25/46>\tfrac12\ge\Psi_*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Idea of the proof]
+Write the first-step equations of Proposition~\ref{prop:decomp} as $\psi=P(u+\beta\psi)$ with
+$P=R^k$ nonnegative with row sums at most one. At a state where $\psi$ is largest,
+$\psi\le u/(1-\beta)$. For the race $u=q/2$ and the coefficients of $\psi$ sum to $\tfrac12$,
+so $\Xi\le q$; for the master $u\le q/2+(1-q)q/2$ and $\beta=q/2$, so $\Psi_*\le q$. Parts (ii)
+and (iii) follow from $S(\nu,y)\uparrow1/(1-y)$ and $S(1,y)=\tfrac34/(1-y/2)$. Appendix~B.
+\end{proof}
+
+\formal{(i) Lean, for every finite compositional chain in the form the proof uses: every
+solution of the race's or the master's first-step inequalities over a substochastic kernel is at
+most $q$ (\lean{race_le_fidelity_chain}, \lean{master_le_fidelity_chain}); for the laws,
+\lean{floor_laws} and \lean{half_le_qU}. That $\Xi$ and $\Psi_*$ satisfy these inequalities is
+Proposition~\ref{prop:decomp} (conventional). (ii) \lean{tendsto_psiU_fidelity}.
+(iii) \lean{race_neutral}, \lean{neutral_critical_limit}. (iv) \lean{tendsto_psiP_one},
+\lean{protected_beats_floor}.}
+
+Every master completion either wins (a faithful copy aimed at the neighbour, probability $q/2$)
+or loses (an unfaithful copy aimed at itself, probability $(1-q)/2$), and the remaining outcomes
+are neutral or harmful. The master therefore wins at most a fraction $q$ of its decisive
+completions, however many it makes. Protection removed exactly this loss channel; it is the loss
+channel, not the throughput, that sets the floor.
+
+The same error that can destroy the master can, when aimed at the neighbour, remove the
+compositional competitor. In Paper I an erroneous copy was discarded wherever it was aimed, and
+the compartment survived it; here an erroneous copy aimed at the neighbour replaces the
+compartment by a mutant, which copies more slowly than the master when $\sigma>1$. Near $\nu=1$,
+where the compartment is the main threat, this channel can outweigh the loss channel. Let
+\[
+ q_u(\nu,\sigma)=\inf\{q\in[0,1]:\Psi_*^\infty(\nu,\sigma,q)>\tfrac12\},\qquad
+ q_p(\nu)=\inf\{q\in[0,1]:\Psi_\prot^\infty(\nu,q)>\tfrac12\}
+\]
+be the critical fidelities above which each master has the better chance; with inert mutants
+($\sigma=\infty$) $\Xi^\infty=q$. For $\nu>1$ both laws exceed $\tfrac12$ at $q=1$, so both sets
+are nonempty.
+
+\begin{theorem}[Where removing protection helps]\label{thm:window}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[\textup{(i)}] \textup{Monotonicity.} $S(x,y)$ is nondecreasing in $x$ and in $y$.
+$\Psi_*^\infty$ is nondecreasing in $q$, $\nu$ and $\sigma$; $\Psi_\prot^\infty$ is
+nondecreasing in $q$ and $\nu$.
+\item[\textup{(ii)}] \textup{Exact window.} Let $\nu_x=5/4$, $4/3$ and $3/2$ for $\sigma=3/2$, $2$
+and every $\sigma\ge3$ (including $\sigma=\infty$). Then $q_u<q_p$ for $1<\nu<\nu_x$ and
+$q_u>q_p$ for $\nu>\nu_x$. At $\nu=\nu_x$ itself the unprotected master is better for $\sigma=2$
+and worse for $\sigma=3/2$ and $\sigma\ge3$.
+\item[\textup{(iii)}] \textup{No window for neutral mutants.} If $\sigma=1$, then $q_u>q_p$ for every
+$\nu>1$.
+\item[\textup{(iv)}] \textup{Witness.} At $\nu=5/4$, $\sigma=\infty$ and $q=31/50$,
+$\Psi_*^\infty=0.5064>\tfrac12>0.4778=\Psi_\prot^\infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Idea of the proof]
+By (i), on an interval $(a,b)$ of throughput the unprotected chance is at least its value at
+$a^+$ and the protected chance at most its value at $b^-$. If, at two rational fidelities
+$t_1<t_2$, $\Psi_*^\infty(a^+,t_1)>\tfrac12$ and $\Psi_\prot^\infty(b^-,t_2)<\tfrac12$, then
+$q_u\le t_1<t_2\le q_p$ on the whole interval. By \eqref{eq:block} both one-sided values are
+rational functions of the fidelity with finitely many terms. The window boundaries therefore
+follow from a short list of exact rational inequalities. Below $\nu=2$ there are two pieces for
+$\sigma=\infty$, $(1,\tfrac32)$ at $(t_1,t_2)=(123/200,5/8)$ and $(\tfrac32,2)$ at
+$(4/7,407/700)$; three for $\sigma=2$; four for $\sigma=3/2$; one for $\sigma=1$; and one at
+each coincidence. Monotonicity in $\sigma$ extends the $\sigma=3$ certificate to every
+$\sigma\ge3$. For $\nu\ge2$ the protected master is better at every $\sigma$, because
+$q_p(\nu)\le49/100$ while $q_u\ge\tfrac12$ by Theorem~\ref{thm:floor}. Appendix~B lists every
+certificate.
+\end{proof}
+
+\formal{Lean, for the laws \eqref{eq:psi}: (i) \lean{S_mono_x}, \lean{S_mono_y},
+\lean{psiU_mono_q}, \lean{psiU_mono_nu}, \lean{psiU_mono_sigma}, \lean{psiP_mono_q},
+\lean{psiP_mono_nu}; (ii) \lean{window_sigma_three_halves}, \lean{window_sigma_two},
+\lean{window_sigma_ge_three}, \lean{window_inert}; (iii) \lean{no_window_neutral};
+(iv) \lean{window_witness}, which checks the two inequalities. The decimal values in (iv)
+are exact evaluations quoted for illustration.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig2_two_positions.pdf}
+\caption{Two positions. \textbf{A}, master fixation probability against fidelity at $\nu=2$. The
+unprotected curves lie below the floor $\Psi_*\le q$ (dashed); the protected master of Paper I
+rises above it. \textbf{B}, critical fidelity against throughput. Each staircase is
+nondecreasing in its argument; the unprotected curves lie below the protected one exactly for
+$1<\nu<\nu_x$ (dotted lines, $\nu_x=4/3$ at $\sigma=2$ and $3/2$ at $\sigma=\infty$).
+\textbf{C}, the advantage of the unprotected master at $\nu=5/4$, $\sigma=\infty$, $q=0.62$ when
+the compartment period has Erlang($L$) fluctuations and the template has length $k_t=L$; it
+reaches its long-template value only when both clocks are concentrated.}
+\label{fig:two}
+\end{figure}
+
+The window is a consequence of timing. Just above $\nu=1$ the master completes its first copy
+just before the compartment's first division, and the first division is decisive half the time.
+A copy aimed at the neighbour then wins outright if faithful and still removes the compartment if
+not, which is worth more than protection. Farther from the cliff the compartment is no longer the
+main threat and the loss channel dominates. The boundaries are not smooth curves but rational
+points, because $S$ jumps only where a master completion coincides with a compositional division.
+
+\begin{remark}[Two clocks]
+The window needs both clocks concentrated. With an Erlang($L$) proxy for the compartment period
+and template length $k_t$, the advantage at $(\nu,\sigma,q)=(5/4,\infty,0.62)$ is $-0.025$ at
+$L=1$, $k_t=256$ and $+0.0275$ at $L=k_t=256$, and it is negative whenever $L\le4$ or $k_t\le4$
+(Figure~\ref{fig:two}C). On the grid $L,k_t\le256$ the two iterated limits commute; neither single
+limit suffices.
+\end{remark}
+
+Winning both positions does not end the story. Two long masters copy almost in step. When the
+first finishes, a faithful copy aimed at the other ($q/2$) resets it, and the round ends with two
+masters; a faithful copy aimed at itself ($q/2$) changes nothing, and the round is decided by the
+second master's copy, which keeps two masters if it is faithful. Every unfaithful copy replaces a
+master by a mutant. A round therefore keeps two masters with probability $q/2+q^2/2<1$, and the
+master's tenure in two positions is of order $1/(1-q)$ rounds: in two positions there is no
+metastable digital state. A lasting digital state needs more positions, and with more positions
+comes a new competitor, the master's own junk.
+
+\scope{First fixation in two positions from one founder of each kind, in operational time,
+without back-mutation. The laws of Theorem~\ref{thm:laws} are limits in the order
+$M\to\infty$, then $k\to\infty$. Theorem~\ref{thm:window} is exact for the values of $\sigma$
+named; between them, $\nu_x(\sigma)$ is a nonincreasing step function by monotonicity but is not
+certified.}
+
+\section{Many positions: junk takeover and its suppression}\label{sec:many}
+
+In a reactor of $K$ positions every newborn replaces a uniformly chosen occupant, so each
+occupant is removed at the total birth flow per position $B(t)$, whatever its type. This common
+hazard is the only interaction.
+
+\begin{theorem}[The reactor is linear after a time change]\label{thm:fluid}
+In the deterministic age-structured limit $K\to\infty$, let $b_X(t)$ be the birth flow of type
+$X$ and $\tilde b_X=b_Xe^{\int_0^tB}$. Then
+\begin{equation}\label{eq:renewal}
+ \tilde b_C=\tilde b_C*f_C+i_C,\qquad \tilde b_M=q\,(\tilde b_M*u_T)+i_M,\qquad
+ \tilde b_U=(1-q)(\tilde b_M*u_T)+\tilde b_U*u_{\sigma T}+i_U ,
+\end{equation}
+where $f_C$ is the compartment's offspring density, $u_T$ and $u_{\sigma T}$ are the renewal
+densities of master and junk completions, and $i_X$ are initial terms. The system is linear with
+constant kernels and triangular: masters feed junk, never the reverse. If the largest of
+$r_C,r_M,r_U$ is unique, the corresponding type (for the master, the master with its junk cloud)
+takes over from every initial state that contains it. There are no cycles and no bistability;
+coexistence occurs only on the surfaces where two rates tie.
+\end{theorem}
+
+\begin{proof}[Idea of the proof]
+An occupant born at time $s$ survives to $t$ with probability $\exp(-\int_s^tB)$, independently
+of its type, and gives birth on its own clock. Multiplying by $e^{\int_0^tB}$ removes the only
+interaction. The renewal theorem gives $\tilde b_X=\Theta(e^{r_Xt})$, and junk forced by masters
+grows at $e^{\max(r_M,r_U)t}$. Living numbers carry the common factor $e^{-\int B}$, which cancels
+from every fraction. Appendix~C.
+\end{proof}
+
+\formal{Conventional (Appendix~C). The long-template rates \eqref{eq:EL} are the definitions
+\lean{rateC}, \lean{rateM}, \lean{rateU} used by the formal statements that follow.}
+
+\begin{theorem}[Junk takeover]\label{thm:junk}
+For long templates, the following hold.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[\textup{(i)}] Junk has the strictly largest rate if and only if $\nu>\sigma$ and
+$q<2^{1/\sigma}-1$. Then compositional and master fractions tend to zero from every initial state
+containing a template: both hereditary words are erased (the region labelled ``scorched
+earth'' in Figures~\ref{fig:concept}B and~\ref{fig:reactor}A).
+\item[\textup{(ii)}] \textup{Seeding.} In a compositional reactor a resident is removed at hazard
+$r_C=\log2$. A master attempt then survives with probability $\theta_M=2^{-1/\nu}$ and a junk
+attempt with $\theta_U=2^{-\sigma/\nu}$. Junk lineages die out with probability
+$e_U=\min(1,(1-\theta_U)/\theta_U)$, and a single master triggers junk takeover with probability
+$1-e_M>0$, where $e_M$ is the smallest root of
+$\theta_Mq\,e^2-(1-\theta_M(1-q)e_U)\,e+(1-\theta_M)=0$. This holds even when the master itself is
+subcritical, $\nu\log(1+q)<\log2$.
+\item[\textup{(iii)}] \textup{Neutral-mutant impossibility.} If $\sigma\le1$, junk outgrows the master
+at every $q<1$.
+\item[\textup{(iv)}] \textup{Compartmental clearance.} If $\nu/\sigma<1<\nu$ and $q<2^{1/\nu}-1$,
+compartments have the largest rate and clear both the master and its junk.
+\end{enumerate}
+\end{theorem}
+
+\formal{Lean: the rate comparisons of (i), (iii) and (iv) (\lean{junk_top_iff},
+\lean{junk_beats_master_of_neutral}, \lean{compartments_clear}); in (ii), that $e_U<1$ when
+$\sigma<\nu$ and that the extinction quadratic has a root in $(0,1)$ at every $q<1$
+(\lean{seeding}). Conventional: the branching approximation that produces $\theta_M$, $\theta_U$
+and the quadratic, and the passage from the largest rate to takeover (Theorem~\ref{thm:fluid}).}
+
+Part (ii) is a warning. A master too error-prone to persist on its own, $\nu\log(1+q)<\log2$, can
+still destroy the compositional population. Its own lineage grows by the factor $1+q$ per copy,
+but every copy of junk is junk, so a junk lineage doubles per copy at speed $\nu/\sigma$ and is
+supercritical whenever $\nu>\sigma$. A doomed master needs only to shed one mutant before it
+disappears.
+
+At length $k$ the error threshold for the master to beat its own junk is
+$q_{{\rm cat},k}=(1+(2^{1/k}-1)/\sigma)^k-1$. It equals Eigen's $1/\sigma$ at $k=1$
+(\lean{qcat_one}), tends to $2^{1/\sigma}-1$ as $k\to\infty$ (\lean{tendsto_qcat}), and for
+$\sigma\ge1$ is never below this limit (\lean{qcat_ge_long}): a copier that keeps copying after
+each copy needs less fidelity than one that is replaced by its copy. A cyclic scenario, in which the master beats compartments,
+the master's errors produce junk and compartments beat junk, is excluded: by
+Theorem~\ref{thm:fluid} there is no arc from junk back to the master. Branching predictions
+agree with direct simulation of $K=400$ positions (Figure~\ref{fig:bridge}B): establishment
+probabilities $0.324$, $0.569$, $0.545$, $0.707$, $0.365$ against predictions $0.322$, $0.572$,
+$0.552$, $0.703$, $0.367$, and junk takeover from a subcritical master ($\nu=1.2$, $q=0.3$,
+$\sigma=0.8$) in $0.316$ of runs against $0.322$. Starting the resident compartments at uniform
+rather than stationary phases produced a spurious deficit of $0.04$.
+
+Junk takeover is driven by completed erroneous copies. If a copy can be abandoned at its first
+mismatch, fewer of them are completed.
+
+\begin{theorem}[Abortion at a mismatch]\label{thm:abort}
+Let mismatches form a Poisson stream of intensity $c$ along a copy ($q=e^{-c}$), each aborting the
+copy with probability $\alpha$, and put $\beta=c\alpha$ and
+$\Phi(\beta,x)=\log x+x+\log(1-e^{-(\beta+x)})-\log(\beta+x)$. In units of the copy time $T_p$,
+the master rate $x_M$ solves $\Phi(\beta,x_M)=-c$, the junk rate is $x_U/\sigma$ with
+$\Phi(\beta,x_U)=-\beta$, and the compartment rate is $\log2/\nu$.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[\textup{(i)}] $x_M$ is strictly increasing and $x_U$ strictly decreasing in $\alpha$.
+\item[\textup{(ii)}] At $\alpha=1$ no erroneous copy is completed and $x_M=x_U$: abortion restores
+protection, and it speeds the master, $x_M(c,1)>\log(1+e^{-c})$, because an aborted attempt
+ends early and the next one starts sooner.
+\item[\textup{(iii)}] For $\sigma>1$ the master beats junk above a unique $\alpha^*(c,\sigma)<1$; for
+$\sigma=1$ junk wins for every $\alpha<1$.
+\item[\textup{(iv)}] Junk beats compartments iff $\nu/\sigma>\log2/x_U(c\alpha)$, so the junk-takeover
+region closes as abortion strengthens.
+\item[\textup{(v)}] If mismatches come in clusters of size $m$, each aborting independently, the
+formulas hold with the cluster intensity and $\alpha_{\rm eff}=1-\E(1-\alpha)^m\ge\alpha$.
+\end{enumerate}
+\end{theorem}
+
+\formal{Lean: each rate equation $\Phi(\beta,x)=t$ has exactly one root $x>0$
+(\lean{Phi_existsUnique}); (i) \lean{xM_lt_of_lt}, \lean{xU_lt_of_lt}; (ii) \lean{abortion_full};
+(iii) that junk wins for $\sigma=1$ and every $\alpha<1$ (\lean{junk_wins_neutral}), that the master
+wins at $\alpha=1$ for $\sigma>1$ (\lean{master_beats_junk_full}), and that the abortion
+probabilities at which it wins form an up-set (\lean{master_beats_junk_upward}); (v)
+$\alpha_{\rm eff}\ge\alpha$ for every finitely supported cluster-size law (\lean{alpha_eff_ge}).
+Conventional: the rate equations from the Poisson mismatch model (Appendix~C), the strict
+inequality $\alpha^*<1$, which uses continuity in $\alpha$, and (iv), which rearranges the rates.}
+
+For $\sigma=2$ the threshold is $\alpha^*=0$, $0.125$, $0.590$, $0.816$ at $q=0.61$, $0.37$,
+$0.14$, $0.018$; the junk-takeover threshold $\nu/\sigma$ rises from $1$ at $\alpha=0$ to $2.64$
+at $c\alpha=2$ and $9.81$ at $c\alpha=4$ (Figure~\ref{fig:reactor}A).
+
+\scope{Fluid statements concern the deterministic age-structured limit; the passage $K\to\infty$
+on compact time intervals is the standard limit for exchangeable replacement \cite{kurtz} and is not
+reproved.
+Invasion statements are branching limits with the resident at its stationary age law. At finite
+$K$ and without back-mutation the master is eventually lost by drift; the theorems describe the
+dominant type and its metastable regime.}
+
+\section{From two positions to a reactor}\label{sec:bridge}
+
+Theorem~\ref{thm:floor} forbids an unprotected master with $q\le\tfrac12$ from being favoured in
+two positions, while Theorem~\ref{thm:fluid} lets such a master win a large reactor whenever
+$\nu\log(1+q)$ is the largest rate. The two statements concern different observables, and this
+section connects them.
+
+\begin{theorem}[Finite-$K$ ceiling]\label{thm:ceiling}
+In a reactor of $K$ positions with uniform replacement, start from one master among $K-1$ other
+occupants of any types and chemistries. The probability that masters occupy all $K$ positions
+before the last master is lost is at most
+\begin{equation}\label{eq:ceiling}
+ \Psi_*^{(K)}\le C_K(q)=\Biggl[\sum_{j=0}^{K-1}\binom{K-1}{j}^{-1}\Bigl(\frac{1-q}{q}\Bigr)^j\Biggr]^{-1}.
+\end{equation}
+$C_2(q)=q$, $C_K(q)\le(q/(1-q))^{K-1}$, and as $K\to\infty$, $C_K(q)\to1$, $\tfrac12$ or $0$
+according as $q>\tfrac12$, $q=\tfrac12$ or $q<\tfrac12$. The bound is attained when mutants are
+inert ($\sigma=\infty$) and nothing else changes the occupants, as when compartments are frozen
+($\nu\to\infty$).
+\end{theorem}
+
+\begin{proof}[Idea of the proof]
+With $n$ masters, a completion raises $n$ only if it is faithful and lands on a non-master
+($q(K-n)/K$) and lowers it if it is unfaithful and lands on a master ($(1-q)n/K$); every other
+event only lowers $n$ or leaves it. Embedded at its jumps, $n$ is dominated by a birth--death
+chain with down-to-up ratio $\frac{1-q}{q}\frac{n}{K-n}$, and gambler's ruin gives
+$\prod_{i\le j}\frac{i}{K-i}=\binom{K-1}{j}^{-1}$. Appendix~D.
+\end{proof}
+
+\formal{Lean: $C_K(q)$ is the value at $1$ of a solution of the comparison chain's Dirichlet
+problem, and of every solution (\lean{dirichlet_exists}, \lean{dirichlet_value}); every
+birth--death chain whose up-probabilities are at most those of the comparison chain reaches $K$
+before $0$ from $1$ with probability at most $C_K(q)$ (\lean{dominated_le_ceiling});
+$C_2(q)=q$, the power bound and the three limits (\lean{ceiling_two}, \lean{ceiling_le_pow},
+\lean{tendsto_ceiling}). Conventional: the comparison of the reactor's master count, which is
+not itself a birth--death chain, with the comparison chain (a supermartingale and optional
+stopping), and the equality case.}
+
+Simulations of the sharp case match the ceiling ($K=3$, $q=0.4$: $0.248$ against $0.250$; $K=6$,
+$q=0.7$: $0.882$ against $0.882$), and the generic case $\nu=1.5$, $\sigma=2$ lies well below it
+(Figure~\ref{fig:bridge}A). At $K=2$ the ceiling is the floor of Theorem~\ref{thm:floor}. As $K$
+grows it sharpens into a step at $q=\tfrac12$: all-position fixation is the wrong observable for
+a large reactor. What a large reactor selects is a quasispecies.
+
+\begin{theorem}[Master share of a winning quasispecies]\label{thm:share}
+Suppose the master has the largest rate and compartments are absent or extinct. In the fluid limit
+the master's share of template positions tends to
+\begin{equation}\label{eq:share}
+ x_M^*=\frac{q\,(1-2g)}{1-(1+q)\,g},\qquad g=\bigl(1+\sigma((1+q)^{1/k}-1)\bigr)^{-k},
+\end{equation}
+and for long templates, with $A=(1+q)^\sigma$, to $x_M^*=q(A-2)/(A-1-q)$. The master beats junk
+iff $A>2$, and then $0<x_M^*<q$. In particular the master is a minority of its own quasispecies
+whenever $q\le\tfrac12$.
+\end{theorem}
+
+\formal{Lean: the long-template limit of \eqref{eq:share} (\lean{tendsto_share}), the share as a
+ratio of birth flows (\lean{share_of_ratio}), the master beats junk iff $A>2$
+(\lean{rateU_lt_rateM_iff}), and $0<x_M^*<q$, with $x_M^*<\tfrac12$ for $q\le\tfrac12$
+(\lean{share_bounds}). Conventional: \eqref{eq:share} at finite $k$ from the renewal equations
+of Theorem~\ref{thm:fluid} (Appendix~D).}
+
+The share is a ratio of birth flows in the stable age distribution: from \eqref{eq:renewal},
+$\hat b_U/\hat b_M=\frac{1-q}{q}\big/(1-\hat u_{\sigma T}(r_M))$, and
+$\hat u_{\sigma T}(r_M)=1/(A-1)$ for long templates. Simulations of $K=400$ template-only reactors
+at $k=8$ give $0.338$, $0.680$, $0.279$ and $0.888$ against predictions $0.332$, $0.678$, $0.270$
+and $0.889$ (Figure~\ref{fig:reactor}B). Together, Theorems~\ref{thm:floor},
+\ref{thm:ceiling} and~\ref{thm:share} say the same thing at three scales: an unprotected master
+cannot hold more than a fraction $q$ of what it fights for. In two positions this is a fixation
+probability, at large $K$ a share of positions.
+
+A completed copy need not leave its template. Template-directed synthesis produces a duplex, and a
+duplex that fails to separate removes both strands from copying. Let a faithful product remain
+paired with its parent with probability $\pi_{\rm ok}$ and an unfaithful one with probability
+$\pi_{\rm err}$, so that the pair becomes one dead position.
+
+\begin{theorem}[Paired copies]\label{thm:duplex}
+For long templates the master's rate is
+\begin{equation}\label{eq:duplex}
+ r_M=\nu\log\bigl(1+q-2q\pi_{\rm ok}-(1-q)\pi_{\rm err}\bigr),
+\end{equation}
+which equals $\nu\log((1+q)(1-\pi))$ when $\pi_{\rm ok}=\pi_{\rm err}=\pi$. Hence:
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[\textup{(i)}] with symmetric retention the master can grow only if $q>\pi/(1-\pi)$, and if
+$q\le\pi/(1-\pi)$ then $r_M<\log2$ for every throughput: no throughput rescues it;
+\item[\textup{(ii)}] if only mismatched products are retained, the floor is $q>\pi/(1+\pi)$;
+\item[\textup{(iii)}] if every mismatched product is retained ($\pi_{\rm err}=1$, $\pi_{\rm ok}=0$),
+$r_M=\nu\log(2q)$ and the master needs $q>\tfrac12$ at every throughput.
+\end{enumerate}
+\end{theorem}
+
+\formal{Lean: $r_M$ of \eqref{eq:duplex} solves the Euler--Lotka equation of the paired-copy
+attempt (\lean{duplex_euler_lotka}); (i) \lean{duplex_symmetric}; (ii)
+\lean{duplex_mismatch_only}; (iii) \lean{duplex_all_mismatches}. Conventional: that this
+equation is the Euler--Lotka equation of the model (Appendix~D).}
+
+The proof is one Euler--Lotka equation: an attempt leaves the parent alive with probability
+$1-q\pi_{\rm ok}-(1-q)\pi_{\rm err}$ and yields a free master with probability
+$q(1-\pi_{\rm ok})$. A faithful retained product costs the reactor two replicators, the parent and
+the copy, which is why $\pi_{\rm ok}$ enters twice. The natural guess
+$\nu\log(1+q-q\pi_{\rm ok}-(1-q)\pi_{\rm err})$, which counts it once, is falsified by simulation:
+at $\nu=4$, $\pi=0.2$, $q=0.4$ and $k=8$ it predicts that the master wins, while compartments won
+all four runs, as \eqref{eq:duplex} predicts. At $q=0.6$ the master won all four
+(Figure~\ref{fig:reactor}C). Stalling after a mismatch thus helps only if the template is
+released: a stalled duplex that never separates turns every mismatch into a death.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig3_reactor.pdf}
+\caption{Large reactors. \textbf{A}, the winner by largest Euler--Lotka rate at $\sigma=2$
+(solid boundaries); dashed, the boundaries when $60\%$ of mismatches abort the copy, which shrinks
+junk takeover to a sliver at low fidelity and high throughput. \textbf{B}, the master's share of
+a winning quasispecies, Theorem~\ref{thm:share}; symbols are simulations of $400$ positions at
+$k=8$, and the shading marks a minority master. \textbf{C}, the throughput a master needs to beat
+compartments when copies stay paired with probability $\pi$ (Theorem~\ref{thm:duplex}); dotted
+lines are the floors $q=\pi/(1-\pi)$. Symbols are simulations at $\nu=4$, $\pi=0.2$: crosses,
+compartments won; circle, the master won.}
+\label{fig:reactor}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig4_bridge.pdf}
+\caption{Ceilings and invasion. \textbf{A}, the ceiling $C_K(q)$ of Theorem~\ref{thm:ceiling}
+(lines) with simulations of the sharp case (inert mutants, frozen compartments; circles) and of a
+generic case ($\nu=1.5$, $\sigma=2$; crosses), from one founding master. \textbf{B}, establishment
+probabilities of a master or junk lineage in a compositional reactor of $400$ positions against
+the branching predictions of Theorem~\ref{thm:junk}; residents started at uniform rather than
+stationary phases give the biased square.}
+\label{fig:bridge}
+\end{figure}
+
+\scope{Theorem~\ref{thm:ceiling} is exact for every $K$ and needs no limit; it bounds
+all-position fixation, not long-run share. Theorems~\ref{thm:share} and~\ref{thm:duplex} are
+fluid-limit statements; the duplex model treats a retained pair as a permanently inert occupant,
+which leaves only when a newborn replaces it.}
+
+\section{A finite stock of monomer}\label{sec:stock}
+
+All results so far were stated in operational time, which Paper I justified by letting a common
+activity factor multiply every rate. We now ask what happens when the stock is finite and the
+factor is not common.
+
+\begin{theorem}[Which activity structures keep operational time]\label{thm:clock}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[\textup{(i)}] \textup{Uniform.} If every configuration-changing rate carries $\omega(m)$,
+the jump chain does not depend on the stock, and every outcome law equals its value at
+$\omega\equiv1$, evaluated at operational time $\int\omega(m_t)\,dt$. Starvation only slows the
+clock, which stops only if the stock is exhausted and nothing recycles.
+\item[\textup{(ii)}] \textup{Selective, shared volume.} If only births and incorporations carry
+$\omega$, the polarized ray of Paper I persists with unchanged concentration $p$ and contrast
+$s^2=pa/J$, and its growth rate is exactly
+\begin{equation}\label{eq:ray}
+ \lambda(\omega)=b\,\omega-2\ell-p .
+\end{equation}
+Polarized compartments shrink iff $\omega\le\omega_\crit=(2\ell+p)/b$, that is iff
+$m\le m_\crit=\omega_\crit K_m/(1-\omega_\crit)$; for the benchmark $\omega_\crit=17/20$ and
+$m_\crit=\tfrac{17}{3}K_m$. They shrink with their word intact.
+\item[\textup{(iii)}] \textup{Selective, fixed volume.} In a fixed volume the polarized equilibrium is
+$p=B(\omega)=b\omega-2\ell$, $d^2=Z(\omega)$. Its contrast vanishes iff $b\omega-2\ell\le p_0$,
+where $p_0$ is \eqref{eq:prho} at $\rho=0$, and
+is at least $\rho$ iff $b\omega-2\ell\ge\prho$. For the benchmark the contrast is lost below
+$\omega=0.5655$ and falls below $\tfrac12$ below $\omega=0.65$. Fixed-volume compartments persist
+and forget their word.
+\item[\textup{(iv)}] \textup{Throughput amplification.} Under selective activity the
+template-to-compartment speed ratio becomes $\nu(\omega)=\nu_0\,\omega(b-2\ell-p)/(b\omega-2\ell-p)
+\ge\nu_0$, diverging as $\omega\downarrow\omega_\crit$: scarcity favours templates and widens
+the junk-takeover region $\nu>\sigma$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Idea of the proof]
+(i) Multiplying every rate by one factor does not change the jump probabilities. (ii) On the ray
+the per-slot source divided by $p$ is $b\omega+2h/p-Hp+Js^2/p$, and substituting $Js^2=pa$
+cancels every term except $b\omega-2\ell-p$; the contrast equation does not involve the feed.
+(iii) is Paper I's attraction theorem with $b$ replaced by $b\omega$, and the contrast
+condition is \eqref{eq:prho} with $p=B$. Appendix~E.
+\end{proof}
+
+\formal{Lean: (i) a common factor leaves every jump probability unchanged
+(\lean{uniform_jump_invariant}); (ii) the growth rate on the ray (\lean{ray_growth_exact}), and
+$\omega_\crit=17/20$ with $\omega\le\omega_\crit$ iff $m\le\tfrac{17}3K_m$
+(\lean{benchmark_threshold}); (iii) the fixed-volume equilibrium (\lean{fixed_volume_equilibrium});
+(iv) $\nu(\omega)\ge\nu_0$ and its divergence (\lean{throughput_amplification}). Conventional:
+the time change in (i), the persistence of the ray and the contrast thresholds in (iii), whose
+decimal values are numerical.}
+
+The two volumes fail in opposite ways (Figure~\ref{fig:starve}B). A compartment at fixed pressure
+keeps its concentration, so its word stays sharp while its mass declines: at activity below
+$17/20$ it shrinks to extinction carrying a perfect copy of its word. A compartment of fixed
+volume keeps its mass but its concentration falls, and below $\omega=0.5655$ its slots become
+unpolarized. In simulations of the shared-volume count process at $M=40$, selective scaling gives
+division probabilities $1.00$, $0.995$, $0.96$, $0.74$, $0.095$ and $0.00$ at $\omega=1$, $0.9$,
+$0.87$, $0.83$, $0.8$ and $0.7$, while uniform scaling leaves every outcome frequency unchanged
+(Figure~\ref{fig:starve}A). Integrating Paper I's extensive equations along the ray reproduces
+\eqref{eq:ray} to four digits at every $\omega$ from $1$ to $0.5$, with the contrast held at $s=3$.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig5_starvation.pdf}
+\caption{A finite stock. \textbf{A}, probability that a compartment divides when its rates carry
+monomer activity $\omega$: unchanged when every rate carries it (uniform), cut off near
+$\omega_\crit=17/20$ when only births and incorporations do (selective), more sharply at larger
+$M$. \textbf{B}, the exact growth rate $b\omega-2\ell-p$ of a polarized compartment at fixed
+pressure (blue, contrast kept at $s=3$) and the contrast $d/p$ of a fixed-volume compartment
+(orange), which vanishes below $\omega=0.566$. \textbf{C}, free stock against recycling rate in a
+shared-stock reactor: mean field (line) and simulations; the dashed line is $m_\crit$.
+\textbf{D}, the abortion--sequestration window at $c=1$, $\sigma=2$, $\nu=4$ with the stock of
+panel~C: junk wins left of $\alpha_{\min}$, compartments wash out below $\gamma_\crit(\alpha)$,
+and at $\gamma_\rec=0$ the reactor deadlocks.}
+\label{fig:starve}
+\end{figure}
+
+Sequestration is what drives the stock below $m_\crit$. A template copying at rate $v$ with
+mismatch intensity $c$ per copy aborts at intensity $\beta=c\alpha$ per copy.
+
+\begin{theorem}[Sequestration flux and washout]\label{thm:washout}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[\textup{(i)}] The rate at which one copying template sends monomer into aborted oligomers
+is
+\begin{equation}\label{eq:Jseq}
+ J_\seq(\beta)=v\Bigl(1-\frac{\beta}{e^\beta-1}\Bigr),
+\end{equation}
+independent of the template length; $0<J_\seq<v$, and $J_\seq$ is strictly increasing in $\beta$.
+\item[\textup{(ii)}] In mean field the stationary free stock $m^*$ solves
+$m^*+N_TJ_\seq\,\omega(m^*)/\gamma_\rec=S_0$, where $N_T$ is the number of copying templates and
+$S_0$ the stock not held in compartments or templates, both held fixed while the oligomer pool
+relaxes. Its left side is strictly increasing, and
+compartments in the selective topology wash out ($m^*<m_\crit$) iff
+\begin{equation}\label{eq:gcrit}
+ \gamma_\rec<\gamma_\crit=\frac{N_T\,J_\seq\,\omega_\crit}{S_0-m_\crit}.
+\end{equation}
+Washout is self-limiting: $m^*>0$ for every $\gamma_\rec>0$.
+\end{enumerate}
+\end{theorem}
+
+\formal{Lean: (i) $J_\seq$ equals the renewal-reward ratio $v\,\E[F\mathbf 1\{F<1\}]/\E\min(F,1)$
+for $F$ exponential of rate $\beta$, written as integrals (\lean{Jseq_renewal}), and
+$0<J_\seq<v$, strictly increasing (\lean{Jseq_pos}, \lean{Jseq_lt}, \lean{Jseq_strictMonoOn});
+(ii) uniqueness and positivity of $m^*$ and the washout criterion, with $N_TJ_\seq$ as one
+constant and $\omega_\crit=\omega(m_\crit)$ (\lean{washout}). Conventional: the renewal-reward
+theorem and the mean-field balance.}
+
+Equation~\eqref{eq:Jseq} is a renewal-reward identity: an attempt reaches the fraction
+$\min(F,1)$ of the template with $F$ exponential of rate $\beta$, and the aborted part of it is
+$F\,\mathbf 1\{F<1\}$. A site-level simulation with $k=200$ gives $1.206$, $4.114$ and $7.745$
+against $1.198$, $4.180$ and $7.764$ from \eqref{eq:Jseq} at $v=10$ and $\beta=0.25$, $1$, $2.5$;
+the discrete formula $v\,p_a\bar n_{\rm ab}$ with per-site abort probability $p_a=\beta/k$ and mean
+aborted length $\bar n_{\rm ab}$ converges to it. In a shared-stock reactor with four templates the
+late-window stock matches $m^*$ (Figure~\ref{fig:starve}C), and selective lineage deaths jump from
+$5$, $10$, $12$ to $33$ and $40$ of $40$ as $\gamma_\rec$ crosses $\gamma_\crit\approx0.049$, while
+uniform reactors stay at background.
+
+Theorems~\ref{thm:abort} and~\ref{thm:washout} pull in opposite directions. Abortion suppresses
+junk, but every aborted strand sequesters monomer.
+
+\begin{theorem}[The abortion--sequestration window]\label{thm:dilemma}
+Let $\alpha_{\min}$ be the smallest abortion probability at which junk does not have the largest
+rate (Theorem~\ref{thm:abort}). Abortion probability $\alpha$ is \emph{viable} if
+$\alpha\ge\alpha_{\min}$ and $\gamma_\rec>\gamma_\crit(\alpha)=N_TJ_\seq(c\alpha)\,
+\omega_\crit/(S_0-m_\crit)$. Then $\gamma_\crit(\alpha)$ is strictly increasing, the viable set is
+an interval $[\alpha_{\min},\alpha_{\max}(\gamma_\rec))$, and it is nonempty iff
+$\gamma_\rec>\gamma_\crit(\alpha_{\min})$. At $\gamma_\rec=0$ it is empty, whatever the abortion.
+\end{theorem}
+
+\formal{Lean, for any $\alpha_{\min}>0$: $\gamma_\crit$ is strictly increasing, viability passes
+from $\alpha_2$ to every $\alpha\in[\alpha_{\min},\alpha_2]$, the nonemptiness criterion, and
+emptiness at $\gamma_\rec=0$ (\lean{abortion_window}). Conventional: $\alpha_{\min}$ itself,
+which comes from Theorem~\ref{thm:abort}.}
+
+At $c=1$, $\sigma=2$ and $\nu=4$, $\alpha_{\min}=0.1253$, and in the reactor above
+$\gamma_\crit=0.0133$, $0.0254$, $0.0364$ and $0.0463$ at $\alpha=\tfrac14,\tfrac12,\tfrac34,1$
+(Figure~\ref{fig:starve}D). In the shared-stock simulator at fixed $\gamma_\rec=0.06$, raising
+the per-incorporation abort probability from $0.02$ to $0.2$ moves $\gamma_\crit$ from $0.022$ to
+$0.106$; lineage deaths rise from $5$ and $9$ of $20$ while $\gamma_\rec>\gamma_\crit$ to $11$ and
+$20$ of $20$ once $\gamma_\rec<\gamma_\crit$. Too little abortion lets junk win, too much starves
+the compartments, and only recycling separates the two.
+
+\begin{proposition}[Biomass bounds and deadlock]\label{prop:biomass}
+\leavevmode
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[\textup{(i)}] If $M_{\rm tot}-K_CN-B_{\max}-O_{\max}\ge m_\crit$ for $K_C$ compartments,
+template mass at most $B_{\max}$ and oligomer mass at most $O_{\max}$, the activity never falls
+below $\omega_\crit$.
+\item[\textup{(ii)}] A compartment can reach division mass $N$ beside a template of length $k$ only if
+$M_{\rm tot}\ge N+k$. At $K=2$ the gap between (i) and (ii) is $k+m_\crit=o(kM)$ as $M\to\infty$.
+\item[\textup{(iii)}] If $\gamma_\rec=0$ and aborts occur with positive probability per
+incorporation, at most $M_{\rm tot}$ aborts occur and incorporations cease almost surely: either
+the templates are lost or the free stock is exhausted, and in the uniform topology an exhausted
+stock freezes the reactor.
+\end{enumerate}
+\end{proposition}
+
+\formal{Lean: (i) \lean{no_starvation_of_surplus}; (ii) \lean{division_needs_template_surplus};
+(iii) at most $M_{\rm tot}$ aborts (\lean{finite_aborts}). Conventional: that incorporations
+cease almost surely, and the freeze.}
+
+A single template therefore starves a compartment only when the stock cannot hold both: with a
+surplus of $-1$ over $N+k$ no compartment divided, and with any surplus $\ge0$ all divided, at
+$M=10$ and $40$. At $\gamma_\rec=0$ all forty uniform reactors froze.
+
+The washout criterion is a mean-field statement about a fluctuating stock. In the volume scaling
+$M_{\rm tot}=\Omega s_0$, $K_m=\kappa\Omega$, with oligomers of length $l_0$ arriving at mass
+rate $\Omega\tilde c\,\omega(m)$ and each recycled at rate $\gamma$, the oligomer number is a
+birth--death chain.
+
+\begin{proposition}[Concentration of the stock]\label{prop:conc}
+With the other masses held at their means, the stationary law of the oligomer number satisfies
+$\pi(n+1)/\pi(n)=\lambda(n)/(\gamma(n+1))$ with $\lambda(n)=\Omega\tilde c\,
+\omega(\Omega s_0-l_0n)/l_0$. It is log-concave, and $m/\Omega$ concentrates at the mean-field
+value $m^*/\Omega$: for $\gamma\ne\gamma_\crit$ the stationary probability that $m$ lies on the
+other side of $m_\crit$ from $m^*$ decays exponentially in $\Omega$.
+\end{proposition}
+
+\formal{Lean: the birth rate $\lambda(n)$ is nonincreasing (\lean{oligomer_rate_antitone}), and
+a law with this ratio is log-concave (\lean{stationary_logConcave}). Conventional: detailed
+balance and the exponential concentration.}
+
+At $\gamma=1.1\gamma_\crit$ the probability of washout is $0.37$, $0.24$, $0.082$ and $0.0028$ at
+$\Omega=25$, $100$, $400$ and $1600$, and at $0.9\gamma_\crit$ the probability of escaping it
+decays alike. Small reactors near the threshold are a coin toss; large ones obey
+\eqref{eq:gcrit}.
+
+
+\scope{The stock is treated in mean field in Theorems~\ref{thm:washout} and~\ref{thm:dilemma};
+Proposition~\ref{prop:conc} justifies this for the oligomer pool alone. Theorem~\ref{thm:clock}(ii)
+is exact on Paper I's ray, which attracts only for $a>0$; Theorem~\ref{thm:clock}(i) and
+Proposition~\ref{prop:biomass} are exact for the count process.}
+
+\section{What should be measured}\label{sec:lab}
+
+The theorems convert a fidelity into a longest heritable template once throughput, mutant
+slowdown and the fate of stalled copies are known. A copy of $n$ nucleotides is faithful with
+probability $q=(1-\varepsilon_0)^n$, where $\varepsilon_0$ is the probability of initiating a
+mismatch, and for a single-site specificity $\varepsilon_0=1/(1+\spec)$. Table~\ref{tab:nmax}
+extends Paper I's Table~3 to the thresholds of this paper.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+& \multicolumn{3}{c}{reactor, $\sigma=$} & \multicolumn{2}{c}{$K=2$ unprotected, $\sigma=$} &
+Paper I & full\\
+Measured odds $\spec$ & 1.5 & 2 & 4 & 2 & $\infty$ & protected & abortion\\\midrule
+Enzyme-free, $8.1$ \cite{duz} & 4.6 & 7.6 & 14.3 & 4.7 & 5.1 & 7.1 & 12.8\\
+Enzyme-free, clustered & 8.2 & 13.5 & 25.6 & 8.5 & 9.2 & 12.7 & 23.0\\
+Ribozyme, full-length, $32.3$ \cite{tjhung} & 17.4 & 28.9 & 54.6 & 18.1 & 19.6 & 27.0 & 49.1\\
+Ribozyme, all products, $11.5$ & 6.4 & 10.6 & 20.0 & 6.6 & 7.2 & 9.9 & 18.0\\\bottomrule
+\end{tabular}
+\caption{Longest template (nt) meeting each threshold at $\nu=2$. The thresholds are
+$q>2^{1/\sigma}-1$ for large throughput in the reactor, $q_u$ in two positions, Paper I's
+$q_\infty(2)=0.438$, and full abortion ($\nu x_M(c,1)>\log2$). The clustered row treats mismatches as a two-state chain: $11\%$ of
+incorporations are mismatches and $49\%$ of extensions after a mismatch are mismatched, so the
+stationary mismatch fraction $\varepsilon_0/(\varepsilon_0+0.51)=0.11$ gives $\varepsilon_0=0.063$.}
+\label{tab:nmax}
+\end{table}
+
+Within the model the ordering is robust. An unprotected nonenzymatic replicator holds about five
+nucleotides in two positions; clustering of mismatches roughly doubles every ceiling because it
+lowers the initiation rate, and abortion roughly doubles it again (Figure~\ref{fig:lab}A). None
+of these numbers is a
+verdict, because neither assay measures throughput, mutant slowdown or the fate of a stalled copy.
+The two examples below show how much those quantities matter.
+
+\paragraph{Example A: nonenzymatic primer extension.} With clustered initiation
+$\varepsilon_0=0.063$ \cite{duz}, $\nu=2$ and $\sigma=2$, a reactor master is heritable up to
+$13.5$ nucleotides if mismatches have no further effect. Extension after a mismatch is slowed by
+one to two orders of magnitude \cite{rajamani,leu}, so a mismatched copy effectively stalls. What
+happens next decides everything (Table~\ref{tab:examples}). If the stalled copy is eventually
+released and its template freed, stalling acts as abortion at $\alpha=1$ and the ceiling rises to
+$23.0$ nucleotides; at $\alpha=\tfrac12$ it is $17.5$. If instead the stalled duplex never
+separates, Theorem~\ref{thm:duplex}(iii) applies and the ceiling falls to $5.3$ nucleotides; no
+throughput lifts it above $10.7$, where $q=\tfrac12$. If mutants copy as fast as the master
+($\sigma=1$), nothing is heritable at any length. At the $23$-nucleotide ceiling a copying
+template sends $57\%$ of its incorporation flux into aborted oligomers, so with a stock surplus of
+ten template-equivalents per template an oligomer must be recycled within $20.7$ copy times.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{fig6_laboratory.pdf}
+\caption{Laboratory translation at $\nu=\sigma=2$. \textbf{A}, longest heritable template against
+site specificity for four mechanisms; dotted lines mark the measured specificities $8.1$, $11.5$,
+$14.9$ (clustered enzyme-free initiation) and $32.3$. \textbf{B}, sequestered fraction
+$J_\seq/v$ of the copying flux against template length for the two examples and for full-length
+ribozyme fidelity. \textbf{C}, the longest oligomer lifetime, in template copy times, that keeps
+the ribozyme reactor above $m_\crit$ for stock surpluses of $3$, $10$ and $30$
+template-equivalents per template.}
+\label{fig:lab}
+\end{figure}
+
+\paragraph{Example B: a polymerase ribozyme.} Tjhung et al.\ \cite{tjhung} report $97\%$ correct
+incorporation in full-length products and $92\%$ in all products. If mismatches arrive as a
+Poisson stream and each aborts with probability $\alpha$, the full-length products see only the
+non-aborting ones, so $\varepsilon_{\rm fl}=(1-\alpha)\varepsilon_{\rm all}$ and
+$\hat\alpha=1-\varepsilon_{\rm fl}/\varepsilon_{\rm all}=0.625$. At $\nu=\sigma=2$ the
+full-length readout taken at face value gives a ceiling of $28.9$ nucleotides, but the all-product
+fidelity with the inferred abortion gives $14.6$: the full-length readout overstates the ceiling
+about twofold. Full-length products are survivors: they report the accuracy of the copies that
+did not abort, not the accuracy of the polymerase. Faster mutant decay ($\sigma=4$) does not help at $\nu=2$, where the ceiling is set
+by compartments; doubling the throughput as well raises it to $27.3$. A $50$-nucleotide
+self-replicating ribozyme at all-product fidelity needs throughput $45$ without abortion, $16.4$
+at $\hat\alpha$ and $11.1$ at $\alpha=1$ when mutants are inert, and is impossible at $\sigma=4$
+unless abortion is complete, because junk then wins at every throughput. The sequestered fraction
+is $43\%$, $59\%$ and $79\%$ of the flux at $20$, $30$ and $50$ nucleotides, and the oligomer
+lifetime must stay below $27$, $20$ and $15$ copy times.
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Example & Scenario & Ceiling (nt)\\\midrule
+A, $\varepsilon_0=0.063$ & no effect of stalling & 13.5\\
+& stall, then release ($\alpha=1$; $\alpha=\tfrac12$) & 23.0; 17.5\\
+& stall, template trapped ($\pi_{\rm err}=1$; $\pi_{\rm err}=\tfrac12$) & 5.3; 7.6\\
+& trapped at $\nu=8$; as $\nu\to\infty$ & 9.3; 10.7\\
+& mutants as fast as the master ($\sigma=1$) & 0\\\midrule
+B, $\varepsilon_{\rm all}=0.08$ & full-length fidelity taken at face value & 28.9\\
+& all-product fidelity, no abortion & 10.6\\
+& all-product fidelity, $\hat\alpha=0.625$ ($\sigma=2$; $\sigma=4$) & 14.6; 14.6\\
+& all-product fidelity, $\hat\alpha$, $\nu=4$, $\sigma=4$ & 27.3\\
+& all-product fidelity, $\alpha=1$ & 18.0\\\bottomrule
+\end{tabular}
+\caption{Worked examples at $\nu=2$, $\sigma=2$ unless stated. Rates: no abortion,
+$\nu\log(1+q)$ against $\max(\log2,\nu\log2/\sigma)$; abortion, Theorem~\ref{thm:abort};
+trapping, Theorem~\ref{thm:duplex} for the master and $(\nu/\sigma)\log(2(1-(1-q)\pi_{\rm err}))$
+for junk with the same chemistry.}
+\label{tab:examples}
+\end{table}
+
+
+\begin{table}[tbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.17\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{.27\linewidth}@{}}
+\toprule
+Quantity & How to measure & Decision rule\\\midrule
+Throughput $\nu=v_T\tau_C/k$ & incorporation rate of a full template under reactor conditions,
+against the doubling time of the compartment it competes with & $\nu>1$ for any advantage;
+junk takeover needs $\nu>\sigma$\\
+Slowdown $\sigma$ and abortion $\alpha$ & copy time of a mismatch-bearing template relative to
+the master; $\hat\alpha=1-\varepsilon_{\rm fl}/\varepsilon_{\rm all}$ from full-length and
+all-product fidelity & $\sigma\le1$ excludes heredity for $\alpha<1$; $\alpha\ge\alpha_{\min}$\\
+Release $\pi$ & fraction of stalled or completed mismatched duplexes that fail to free the
+template & $q>\pi/(1+\pi)$; $q>\tfrac12$ if all are trapped\\
+Recycling $\gamma_\rec$ & lifetime of aborted oligomers before they return activated monomer,
+against stock surplus $R$ over $m_\crit=\tfrac{17}3K_m$ & lifetime $<R/(\omega_\crit J_\seq/v)$
+copy times\\\bottomrule
+\end{tabularx}
+\caption{Four measurements that decide the outcome. The last rule is \eqref{eq:gcrit} with the
+surplus $S_0-m_\crit$ written as $R$ template-equivalents per template.}
+\label{tab:protocol}
+\end{table}
+
+Four quantities decide the outcome (Table~\ref{tab:protocol}). The first is Paper I's: a template
+must incorporate more than one genome length per compositional doubling. The second distinguishes
+heredity from junk: a master that does not copy faster than its own defective copies cannot be
+heritable unless it aborts every erroneous copy. The third is new to this paper and is the most
+consequential in Example~A: stalling after a mismatch doubles the heritable length if the template
+is released and halves it if it is not. The fourth is the price of abortion. None of the four has
+been measured under conditions in which a template competes with a compositional system.
+
+\FloatBarrier
+\section{Discussion}\label{sec:discussion}
+
+Protection of the master was the single most favourable assumption that Paper I made for
+templates, and removing it changes the picture in three ways. First, it replaces a throughput
+condition by a fidelity floor. A protected master can compensate for poor fidelity by copying
+fast; an unprotected one cannot, because every copy it makes risks replacing it, and in two
+positions its chance of winning is at most $q$. Second, it creates a third architecture. Junk
+copies of the master replicate without carrying a word, and in a large reactor they can erase
+both the template and the compositional word. Third, it makes the master's success in a large
+reactor a matter of share rather than fixation: a winning master is the core of a quasispecies
+whose master fraction is below $q$, and a minority whenever $q\le\tfrac12$. The floor in two
+positions, the ceiling at finite $K$ and the share at large $K$ are the same statement viewed at
+three scales.
+
+The mechanisms that restore heredity are kinetic. Aborting a copy at a mismatch restores
+protection exactly, as Rajamani et al.\ anticipated for stalling \cite{rajamani} and as kinetic
+error filtering suggests \cite{goppel}. We add two qualifications. Stalling helps only if the
+template is released; a paired duplex that never separates imposes a floor $q>\tfrac12$ that no
+throughput lifts. And every aborted copy sequesters monomer. When both architectures draw on one
+stock, abortion that suppresses junk can wash out compartments, and only recycling of aborted
+oligomers keeps a window open. The way monomer scarcity acts depends on which steps it slows: a
+common activity factor only changes the clock, but scarcity confined to the monomer-consuming
+steps stops the growth of a polarized compartment below an exact activity $17/20$, and it does so
+without erasing the compartment's word.
+
+Several limitations should be stated plainly. The reactor results are deterministic and branching
+limits, and the passage $K\to\infty$ is the standard exchangeable-replacement limit, not reproved
+here. There is no back-mutation, so at finite $K$ the master is eventually lost by drift. The
+stock is treated in mean field, justified only for the oligomer pool. The window of
+Theorem~\ref{thm:window} is certified at four mutant slowdowns, not as a function of $\sigma$.
+Order of limits matters in two places: the reactor limit must precede the long-time limit, and the
+biomass gap of Proposition~\ref{prop:biomass} is $o(kM)$ only as $M\to\infty$. Finally, the two
+worked examples are illustrations: the throughputs and slowdowns they assume have not been
+measured.
+
+\section{Formalization and data}\label{sec:formal}
+The accompanying Lean~4 package \texttt{GeneticTakeover} (Lean v4.35.0, Mathlib
+\cite{mathlib} v4.35.0) defines the objects of Sections~\ref{sec:two}--\ref{sec:stock} explicitly:
+the series $S$ of \eqref{eq:S} with its tie rule, the block sums, $\Xi^\infty$, $\Psi_*^\infty$,
+$\Psi_\prot^\infty$ and the critical fidelities as infima, the Euler--Lotka rates, the seeding
+equations, $q_{{\rm cat},k}$, the abortion function $\Phi$, the comparison chain and $C_K$, the
+quasispecies share, the paired-copy rate, the activity $\omega$, $J_\seq$, the stock balance and
+$\gamma_\crit$. The file \texttt{Challenge.lean} states 71 theorems about them; the file
+\texttt{Solution.lean} proves each, with the proofs in the library
+\texttt{GeneticTakeoverProof}. Everything compiles with warnings treated as errors, nothing outside \texttt{Challenge.lean} contains
+\texttt{sorry}, and every theorem depends only on \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. The \emph{formal status} note after each result names its theorems and its
+conventional part, and Appendix~H collects them.
+
+What is formalized is every formula-level assertion. What is not is the passage from the
+stochastic and fluid models to these formulas: the exact decomposition and its long-template
+limit, the time change and renewal limits, the branching approximation, the comparison of the
+reactor with a birth--death chain, the renewal-reward theorem and the mean-field and large-volume
+limits. These are the conventional proofs of the appendix; the simulations of the paper test them
+numerically but do not prove them. They have not been independently checked or peer reviewed.
+
+\paragraph{Availability.} The statements, proofs and Comparator configuration are in the
+accompanying Lean repository, together with this manuscript. The simulation code and the result
+files behind the figures and the numerical values are available from the author.
+
+\paragraph{Use of AI tools.} The proofs, the Lean formalization, the simulation code and the text
+were developed with extensive use of large language models, directed and checked by the author.
+The 71 formal statements were checked by the Lean kernel, which does not depend on how a proof
+was found. The author takes responsibility for the content.
+
+\begin{thebibliography}{99}\small
+\bibitem{paperI} M. Mislan. \emph{From Chemical Heredity to Genetic Templates}.
+\href{https://hexagonmath.org/2612.00580v1}{Hexagon 2612.00580v1} (2026). Lean formalization:
+\href{https://palomar-registry.org/entry?id=PALOMAR-2026-12-06-000017&version=1}{Palomar
+2026-12-06-000017, version 1}.
+\bibitem{eigen} M. Eigen. Selforganization of matter and the evolution of biological
+macromolecules. \emph{Naturwissenschaften} \textbf{58}, 465--523 (1971).
+\href{https://doi.org/10.1007/BF00623322}{doi:10.1007/BF00623322}.
+\bibitem{segre} D. Segr\'e, D. Ben-Eli and D. Lancet. Compositional genomes: prebiotic
+information transfer in mutually catalytic noncovalent assemblies. \emph{Proc. Natl Acad. Sci.
+USA} \textbf{97}, 4112--4117 (2000).
+\href{https://doi.org/10.1073/pnas.97.8.4112}{doi:10.1073/pnas.97.8.4112}.
+\bibitem{vasas} V. Vasas, E. Szathm\'ary and M. Santos. Lack of evolvability in self-sustaining
+autocatalytic networks constraints metabolism-first scenarios for the origin of life. \emph{Proc.
+Natl Acad. Sci. USA} \textbf{107}, 1470--1475 (2010).
+\href{https://doi.org/10.1073/pnas.0912628107}{doi:10.1073/pnas.0912628107}.
+\bibitem{cairns} A. G. Cairns-Smith. \emph{Genetic Takeover and the Mineral Origins of Life}.
+Cambridge University Press, Cambridge (1982).
+\bibitem{rajamani} S. Rajamani, J. K. Ichida, T. Antal, D. A. Treco, K. Leu, M. A. Nowak,
+J. W. Szostak and I. A. Chen. Effect of stalling after mismatches on the error catastrophe in
+nonenzymatic nucleic acid replication. \emph{J. Am. Chem. Soc.} \textbf{132}, 5880--5885 (2010).
+\href{https://doi.org/10.1021/ja100780p}{doi:10.1021/ja100780p}.
+\bibitem{leu} K. Leu, E. Kervio, B. Obermayer, R. M. Turk-MacLeod, C. Yuan, J. M. Luevano,
+E. Chen, U. Gerland, C. Richert and I. A. Chen. Cascade of reduced speed and accuracy after
+errors in enzyme-free copying of nucleic acid sequences. \emph{J. Am. Chem. Soc.} \textbf{135},
+354--366 (2013). \href{https://doi.org/10.1021/ja3095558}{doi:10.1021/ja3095558}.
+\bibitem{goppel} T. G\"oppel, B. Obermayer, I. A. Chen and U. Gerland. A kinetic error filtering
+mechanism for enzyme-free copying of nucleic acid sequences. Preprint, bioRxiv (2021).
+\href{https://doi.org/10.1101/2021.08.06.455386}{doi:10.1101/2021.08.06.455386}.
+\bibitem{duz} D. Duzdevich, C. E. Carr, D. Ding, S. J. Zhang, T. S. Walton and J. W. Szostak.
+Competition between bridged dinucleotides and activated mononucleotides determines the error
+frequency of nonenzymatic RNA primer extension. \emph{Nucleic Acids Res.} \textbf{49},
+3681--3691 (2021). \href{https://doi.org/10.1093/nar/gkab173}{doi:10.1093/nar/gkab173}.
+\bibitem{tjhung} K. F. Tjhung, M. N. Shokhirev, D. P. Horning and G. F. Joyce. An RNA polymerase
+ribozyme that synthesizes its own ancestor. \emph{Proc. Natl Acad. Sci. USA} \textbf{117},
+2906--2913 (2020). \href{https://doi.org/10.1073/pnas.1914282117}{doi:10.1073/pnas.1914282117}.
+\bibitem{kurtz} T. G. Kurtz. Limit theorems for sequences of jump Markov processes approximating
+ordinary differential processes. \emph{J. Appl. Probab.} \textbf{8}, 344--356 (1971).
+\href{https://doi.org/10.2307/3211904}{doi:10.2307/3211904}.
+\bibitem{mathlib} The mathlib Community. The Lean mathematical library. In \emph{Proceedings of the
+9th ACM SIGPLAN International Conference on Certified Programs and Proofs}, 367--381 (2020).
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\input{appendix}
+\end{document}
