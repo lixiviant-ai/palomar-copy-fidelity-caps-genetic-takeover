@@ -317,7 +317,7 @@ theorem oligomer_rate_antitone {Ω ct s0 l0 Km : ℝ} (hΩ : 0 < Ω) (hct : 0 �
   intro m n hmn
   by_cases hn : n < ⌊Ω * s0 / l0⌋₊
   · have hm := lt_of_le_of_lt hmn hn
-    simp only [oligomerBirth, if_pos hn, if_pos hm]
+    simp only [oligomerBirth, ite_eq_left hn, ite_eq_left hm]
     apply div_le_div_of_nonneg_right _ hl0.le
     apply mul_le_mul_of_nonneg_left _ (mul_nonneg hΩ.le hct)
     have hmn' : (m : ℝ) ≤ n := by exact_mod_cast hmn
@@ -325,7 +325,7 @@ theorem oligomer_rate_antitone {Ω ct s0 l0 Km : ℝ} (hΩ : 0 < Ω) (hct : 0 �
     unfold activity
     rw [div_le_div_iff₀ (by linarith [stock hn]) (by linarith [stock hm])]
     nlinarith [mul_nonneg (sub_nonneg.mpr hle) hKm.le]
-  · simpa only [oligomerBirth, if_neg hn] using (nonneg m)
+  · simpa only [oligomerBirth, ite_eq_right hn] using (nonneg m)
 
 /-- For births `oligomerBirth` and recycling deaths at rate `γ n`, there exists a
 normalized nonnegative law supported on the feasible counts. Its adjacent stationary fluxes
@@ -351,22 +351,22 @@ theorem oligomer_stationary_law {Ω ct s0 l0 Km γ : ℝ} (hΩ : 0 < Ω) (hct : 
     ⟨0, Finset.mem_range.mpr (by omega), by simp [w]⟩
   let μ := fun n => w n / Z
   have hμ n : 0 ≤ μ n := div_nonneg (hw n) hZ.le
-  have rec (n : ℕ) : μ (n + 1) = μ n * birth n / (γ * (n + 1)) := by
+  have next_mass (n : ℕ) : μ (n + 1) = μ n * birth n / (γ * (n + 1)) := by
     dsimp only [μ]
     rw [step]
     ring
-  refine ⟨μ, hμ, ?_, ?_, ?_, stationary_logConcave hγ hμ hmono hb rec⟩
+  refine ⟨μ, hμ, ?_, ?_, ?_, stationary_logConcave hγ hμ hmono hb next_mass⟩
   · intro n hn
     cases n with
     | zero => omega
     | succ j =>
       have hj : ¬ j < N := by omega
-      have hz : birth j = 0 := if_neg hj
-      rw [rec, hz, mul_zero, zero_div]
+      have hz : birth j = 0 := ite_eq_right hj
+      rw [next_mass, hz, mul_zero, zero_div]
   · change (∑ n ∈ Finset.range (N + 1), w n / Z) = 1
     rw [← Finset.sum_div]
     exact div_self hZ.ne'
   · intro n
-    rw [rec, div_mul_cancel₀ _ (by positivity)]
+    rw [next_mass, div_mul_cancel₀ _ (by positivity)]
 
 end GeneticTakeoverProof

@@ -223,7 +223,7 @@ theorem fixation_sup_le_ceiling {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) 
     | zero =>
       by_cases he : n = K
       · subst n; simp [fixationBy, htop]
-      · simp only [fixationBy, if_neg he]
+      · simp only [fixationBy, ite_eq_right he]
         simpa only [hzero] using scaleFn_mono hq0 hq1 hK (Nat.zero_le n) hn
     | succ t ih =>
       rcases eq_or_lt_of_le hn with rfl | hn
@@ -241,7 +241,7 @@ theorem fixation_sup_le_ceiling {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) 
           linarith
         have down : 0 ≤ 1 - p (j + 1) := by linarith
         have hs := scaleFn_mono hq0 hq1 hK (m := j) (n := j + 2) (by omega) (by omega)
-        simp only [fixationBy, if_neg (Nat.ne_of_lt hn), if_pos (And.intro hj hn),
+        simp only [fixationBy, ite_eq_right (Nat.ne_of_lt hn), ite_eq_left (And.intro hj hn),
           Nat.add_one_sub_one]
         calc
           _ ≤ p (j + 1) * scaleFn K q (j + 2) + (1 - p (j + 1)) * scaleFn K q j :=
