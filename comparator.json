@@ -46,6 +46,7 @@
     "GeneticTakeover.dirichlet_exists",
     "GeneticTakeover.dirichlet_value",
     "GeneticTakeover.dominated_le_ceiling",
+    "GeneticTakeover.fixation_sup_le_ceiling",
     "GeneticTakeover.ceiling_two",
     "GeneticTakeover.ceiling_le_pow",
     "GeneticTakeover.tendsto_ceiling",
@@ -72,7 +73,8 @@
     "GeneticTakeover.division_needs_template_surplus",
     "GeneticTakeover.finite_aborts",
     "GeneticTakeover.stationary_logConcave",
-    "GeneticTakeover.oligomer_rate_antitone"
+    "GeneticTakeover.oligomer_rate_antitone",
+    "GeneticTakeover.oligomer_stationary_law"
   ],
   "definition_names": [],
   "permitted_axioms": [

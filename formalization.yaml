@@ -15,9 +15,13 @@ project:
     exact throughput windows in which removing protection helps the master.
     For larger reactors, the formalization gives growth-rate comparisons for
     defective copies, a finite-population ceiling for dominated birth-death
-    chains, and bounds on the master's share. It also checks how aborting
+    chains under domination at interior counts only, and bounds on the master's share.
+    The ceiling bounds the probability of reaching capacity from one master
+    before extinction over any number of jumps, including at and below half fidelity. It also checks how aborting
     erroneous copies changes growth rates and how much monomer those copies
-    sequester. The paper derives the formulas from the stochastic and fluid
+    sequester. For a finite stock with births blocked at capacity and linear
+    recycling, Lean constructs a normalized stationary law and proves detailed
+    balance and log-concavity. The paper derives the formulas from the stochastic and fluid
     models.
   authors:
     - "Michael Mislan"
@@ -77,9 +81,9 @@ status:
     comparisons and branching equations of Theorem 6, the error threshold at
     length k, Theorem 7(i)-(iii) and (v), Theorem 8 (the ceiling as the value
     of the comparison chain's Dirichlet problem, the comparison bound for any
-    dominated birth-death chain, C_2 = q, the power bound and the limits),
+    dominated birth-death chain and the supremum of its finite-horizon hitting probabilities, C_2 = q, the power bound and the limits),
     Theorems 9 and 10 for long templates, Theorem 11, Theorem 12, Theorem 13,
-    Proposition 14 and the log-concavity part of Proposition 15. Not
+    Proposition 14 and the normalized detailed-balance law and log-concavity in Proposition 15. Not
     formalized (conventional derivations, marked as such in the paper):
     Proposition 1 (the exact decomposition of the two-position race into the
     laws); the long-template limit of the decomposition; Theorem 5 (time
@@ -97,13 +101,14 @@ status:
 automation:
   methods:
     - method: agent
-      models: ["Claude"]
-      framework: "Claude Code"
+      models: ["Claude", "OpenAI Codex"]
+      framework: "Claude Code and OpenAI Codex"
       tool_setup: >-
         AI-agent proof development under the direction of Michael Mislan.
         The agent derived the closed forms, found the rational window
         certificates by exact search, wrote the Lean proofs, and compiled them
-        with Lean and Mathlib.
+        with Lean and Mathlib. Codex revised the interior-state comparison and proved
+        the stationary-law result for the finite-stock oligomer chain.
       cost:
         wall_time: "not tracked"
         spend_usd: "subscription-based"
@@ -121,14 +126,16 @@ automation:
 fidelity:
   divergences: >-
     The stochastic models of the paper (the two-position race, the reactor of
-    K positions, the shared monomer stock) are not defined in Lean. Their
+    K positions and the full coupled monomer stock) are not defined in Lean. Their
     outcome probabilities and rates enter only through the formulas they
     reduce to, and these reductions are conventional. The fidelity floor is
     stated for every compositional chain through its first-step inequalities
     over an arbitrary substochastic kernel, which is how the paper's proof
     uses the chain. The ceiling is stated for the embedded birth-death chain
     through its Dirichlet problem, and the comparison theorem through
-    dominated up-probabilities. Long-template laws are defined by their series
+    dominated up-probabilities at the interior counts only. The reduced finite-stock
+    oligomer process has explicit birth and death rates and a normalized detailed-balance law.
+    Long-template laws are defined by their series
     in throughput x and the value y of a copy; the paper's notation
     Psi_*^infinity is psiU, Psi_prot^infinity is psiP and Xi^infinity is race.
     No other divergences known.
@@ -364,7 +371,12 @@ alignment:
       lean: "GeneticTakeover.dominated_le_ceiling"
       module: "Solution"
       status: "proved"
-      note: "Finite-`K` ceiling: a birth–death chain whose up-probabilities are at most those of the comparison chain reaches `K` from `1` with probability at most `C_K(q)`."
+      note: "Finite-`K` ceiling: a birth–death chain whose up-probabilities are at most those of the comparison chain at each interior count 0 < n < K reaches `K` from `1` with probability at most `C_K(q)`."
+    - source: "Manuscript, Theorem 8"
+      lean: "GeneticTakeover.fixation_sup_le_ceiling"
+      module: "Solution"
+      status: "proved"
+      note: "For K ≥ 1 and 0 < q < 1, nonnegative up-probabilities dominated only at 0 < n < K suffice. The supremum over all finite jump budgets of the probability of hitting K from 1 before 0 is at most C_K(q)."
     - source: "Manuscript, Theorem 8"
       lean: "GeneticTakeover.ceiling_two"
       module: "Solution"
@@ -499,6 +511,11 @@ alignment:
       lean: "GeneticTakeover.oligomer_rate_antitone"
       module: "Solution"
       status: "proved"
-      note: "Concentration: the oligomer birth rate is nonincreasing in the oligomer number."
+      note: "With nonnegative stock and input, positive volume, length and activity constant, the capped oligomer birth rate is nonnegative and nonincreasing."
+    - source: "Manuscript, Proposition 15 and Appendix G"
+      lean: "GeneticTakeover.oligomer_stationary_law"
+      module: "Solution"
+      status: "proved"
+      note: "For Ω, l₀, Kₘ, γ > 0 and s₀, c̃ ≥ 0, births stop at N = floor(Ωs₀/l₀) and deaths occur at rate γn. There exists a normalized nonnegative law supported on 0 through N, with equal adjacent stationary fluxes and μ(n)μ(n+2) ≤ μ(n+1)²."
 acknowledgements: >-
   Built on Lean 4 and Mathlib.

@@ -160,9 +160,10 @@ lemma scaleFn_mono (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 ≤ K) {m n : ℕ} (hmn :
   exact (scaleW_pos hq0 hq1 (by simp at hj; omega)).le
 
 /-- Comparison: for any birth–death chain whose up-probabilities are at most those of the
-comparison chain (and below one), the probability of reaching `K` from `1` is at most `C_K(q)`. -/
+comparison chain on the interior states, the probability of reaching `K` from `1` is at most `C_K(q)`. -/
 theorem dominated_le_ceiling (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 ≤ K) {p : ℕ → ℝ}
-    (hp0 : ∀ n, 0 ≤ p n) (hp : ∀ n, p n ≤ upProb K q n) (hp1 : ∀ n, p n < 1)
+    (hp0 : ∀ n, 0 < n → n < K → 0 ≤ p n)
+    (hp : ∀ n, 0 < n → n < K → p n ≤ upProb K q n)
     {g : ℕ → ℝ} (g0 : g 0 = 0) (gK : g K = 1) (hg : Harmonic K p g) : g 1 ≤ ceiling K q := by
   obtain ⟨-, -, hharm, hval⟩ := scaleFn_dirichlet hq0 hq1 hK
   set f := fun n => g n - scaleFn K q n with hf
@@ -171,10 +172,10 @@ theorem dominated_le_ceiling (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 ≤ K) {p : ℕ
     intro n hn
     have hs := hharm n hn
     have hmono := scaleFn_mono hq0 hq1 hK (m := n) (n := n + 2) (by omega) (by omega)
-    have hpq := hp (n + 1)
+    have hpq := hp (n + 1) (by omega) hn
     simp only [hf]
     rw [hg n hn]
-    nlinarith [hp0 (n + 1)]
+    nlinarith [hp0 (n + 1) (by omega) hn]
   -- maximum principle on `{0, …, K}`
   obtain ⟨m, hmK, hmax⟩ := (range (K + 1)).exists_max_image f ⟨0, by simp⟩
   simp only [mem_range] at hmK
@@ -198,11 +199,60 @@ theorem dominated_le_ceiling (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 ≤ K) {p : ℕ
         have h3 : f j < f m := lt_of_le_of_ne (hmax' j (by omega))
           (fun he => hkmin j (by omega) ⟨by omega, he⟩)
         rw [hk.2] at h1
-        nlinarith [hp0 (j + 1), hp1 (j + 1)]
+        have hup : upProb K q (j + 1) < 1 := by
+          unfold upProb
+          rw [div_lt_one (denom_pos hq0 hq1 hkK)]
+          have : 0 < (1 - q) * ((j + 1 : ℕ) : ℝ) := mul_pos (sub_pos.mpr hq1) (by positivity)
+          linarith
+        have hlt := (hp (j + 1) (by omega) hkK).trans_lt hup
+        nlinarith [hp0 (j + 1) (by omega) hkK]
   have := hmax' 1 hK
   simp only [hf] at this
   rw [← hval]
   linarith
+
+/-- Eventual fixation from one master is bounded by `C_K(q)`. The hitting probability is
+the supremum of finite-horizon first-step iterates, with absorption at zero and at capacity. -/
+theorem fixation_sup_le_ceiling {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 ≤ K)
+    {p : ℕ → ℝ} (hp0 : ∀ n, 0 < n → n < K → 0 ≤ p n)
+    (hp : ∀ n, 0 < n → n < K → p n ≤ upProb K q n) :
+    (⨆ t : ℕ, fixationBy K p t 1) ≤ ceiling K q := by
+  obtain ⟨hzero, htop, harm, hval⟩ := scaleFn_dirichlet hq0 hq1 hK
+  have bound (t n : ℕ) (hn : n ≤ K) : fixationBy K p t n ≤ scaleFn K q n := by
+    induction t generalizing n with
+    | zero =>
+      by_cases he : n = K
+      · subst n; simp [fixationBy, htop]
+      · simp only [fixationBy, if_neg he]
+        simpa only [hzero] using scaleFn_mono hq0 hq1 hK (Nat.zero_le n) hn
+    | succ t ih =>
+      rcases eq_or_lt_of_le hn with rfl | hn
+      · simp [fixationBy, htop]
+      cases n with
+      | zero => simp [fixationBy, Nat.ne_of_lt hn, hzero]
+      | succ j =>
+        have hj : 0 < j + 1 := Nat.succ_pos j
+        have pp := hp (j + 1) hj hn
+        have pp0 := hp0 (j + 1) hj hn
+        have hu : upProb K q (j + 1) < 1 := by
+          unfold upProb
+          rw [div_lt_one (denom_pos hq0 hq1 hn)]
+          have : 0 < (1 - q) * ((j + 1 : ℕ) : ℝ) := mul_pos (sub_pos.mpr hq1) (by positivity)
+          linarith
+        have down : 0 ≤ 1 - p (j + 1) := by linarith
+        have hs := scaleFn_mono hq0 hq1 hK (m := j) (n := j + 2) (by omega) (by omega)
+        simp only [fixationBy, if_neg (Nat.ne_of_lt hn), if_pos (And.intro hj hn),
+          Nat.add_one_sub_one]
+        calc
+          _ ≤ p (j + 1) * scaleFn K q (j + 2) + (1 - p (j + 1)) * scaleFn K q j :=
+            add_le_add (mul_le_mul_of_nonneg_left (ih (j + 2) (by omega)) pp0)
+              (mul_le_mul_of_nonneg_left (ih j (by omega)) down)
+          _ ≤ scaleFn K q (j + 1) := by
+            have h := harm j hn
+            nlinarith [mul_nonneg (sub_nonneg.mpr pp) (sub_nonneg.mpr hs)]
+  apply ciSup_le
+  intro t
+  exact (bound t 1 hK).trans hval.le
 
 end
 

@@ -141,6 +141,18 @@ noncomputable def rateDuplex (ν q pok perr : ℝ) : ℝ :=
 /-- Activity of a free stock `m` with Michaelis constant `Km`. -/
 noncomputable def activity (Km m : ℝ) : ℝ := m / (m + Km)
 
+/-- Probability of hitting `K` within a finite jump budget, from its absorbing boundary
+values and the nearest-neighbour first-step recursion on `1,…,K−1`. -/
+noncomputable def fixationBy (K : ℕ) (p : ℕ → ℝ) : ℕ → ℕ → ℝ
+  | 0, n => if n = K then 1 else 0
+  | t + 1, n => if n = K then 1 else if 0 < n ∧ n < K then
+      p n * fixationBy K p t (n + 1) + (1 - p n) * fixationBy K p t (n - 1) else 0
+
+/-- With one oligomer using `l0` units, the uncapped birth formula applies below the last
+feasible count. Counts above the capacity are outside the chain and have zero birth rate. -/
+noncomputable def oligomerBirth (Ω ct s0 l0 Km : ℝ) (n : ℕ) : ℝ :=
+  if n < ⌊Ω * s0 / l0⌋₊ then Ω * ct * activity Km (Ω * s0 - l0 * n) / l0 else 0
+
 /-- Template-to-compartment speed ratio under selective activity, `c = 2ℓ + p`. -/
 noncomputable def nuSel (ν₀ b c ω : ℝ) : ℝ := ν₀ * (ω * (b - c)) / (b * ω - c)
 

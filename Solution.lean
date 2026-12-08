@@ -250,11 +250,20 @@ theorem dirichlet_value {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 
   exact GeneticTakeoverProof.dirichlet_value hq0 hq1 hK h0 hKv hh
 
 /-- Finite-`K` ceiling: a birth–death chain whose up-probabilities are at most those of the
-comparison chain reaches `K` from `1` with probability at most `C_K(q)`. -/
+comparison chain on `0 < n < K` reaches `K` from `1` with probability at most `C_K(q)`. -/
 theorem dominated_le_ceiling {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 ≤ K) {p : ℕ → ℝ}
-    (hp0 : ∀ n, 0 ≤ p n) (hp : ∀ n, p n ≤ upProb K q n) (hp1 : ∀ n, p n < 1)
+    (hp0 : ∀ n, 0 < n → n < K → 0 ≤ p n)
+    (hp : ∀ n, 0 < n → n < K → p n ≤ upProb K q n)
     {g : ℕ → ℝ} (g0 : g 0 = 0) (gK : g K = 1) (hg : Harmonic K p g) : g 1 ≤ ceiling K q := by
-  exact GeneticTakeoverProof.dominated_le_ceiling hq0 hq1 hK hp0 hp hp1 g0 gK hg
+  exact GeneticTakeoverProof.dominated_le_ceiling hq0 hq1 hK hp0 hp g0 gK hg
+
+/-- Eventual fixation from one master is bounded by `C_K(q)`. The hitting probability is
+the supremum of finite-horizon first-step iterates, with absorption at zero and at capacity. -/
+theorem fixation_sup_le_ceiling {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 ≤ K)
+    {p : ℕ → ℝ} (hp0 : ∀ n, 0 < n → n < K → 0 ≤ p n)
+    (hp : ∀ n, 0 < n → n < K → p n ≤ upProb K q n) :
+    (⨆ t : ℕ, fixationBy K p t 1) ≤ ceiling K q := by
+  exact GeneticTakeoverProof.fixation_sup_le_ceiling hq0 hq1 hK hp0 hp
 
 /-- Finite-`K` ceiling: `C_2(q) = q`. -/
 theorem ceiling_two {q : ℝ} (hq : 0 < q) : ceiling 2 q = q := by
@@ -405,16 +414,30 @@ theorem finite_aborts {n Mtot : ℕ} (len : ℕ → ℕ) (hlen : ∀ i ∈ Finse
   exact GeneticTakeoverProof.finite_aborts len hlen htot
 
 /-- Concentration: a birth–death stationary law with nonincreasing birth rates is log-concave. -/
-theorem stationary_logConcave {μ lam : ℕ → ℝ} {γ : ℝ} (hγ : 0 < γ) (hμ : ∀ n, 0 < μ n)
+theorem stationary_logConcave {μ lam : ℕ → ℝ} {γ : ℝ} (hγ : 0 < γ) (hμ : ∀ n, 0 ≤ μ n)
     (hlam : Antitone lam) (hlam0 : ∀ n, 0 ≤ lam n)
     (hbal : ∀ n, μ (n + 1) = μ n * lam n / (γ * (n + 1))) (n : ℕ) :
     μ n * μ (n + 2) ≤ μ (n + 1) ^ 2 := by
   exact GeneticTakeoverProof.stationary_logConcave hγ hμ hlam hlam0 hbal n
 
-/-- Concentration: the oligomer birth rate is nonincreasing in the oligomer number. -/
-theorem oligomer_rate_antitone {Ω ct s0 l0 Km : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct) (hl0 : 0 < l0)
-    (hKm : 0 < Km) (hstock : ∀ n : ℕ, 0 ≤ Ω * s0 - l0 * n) :
-    Antitone (fun n : ℕ => Ω * ct * activity Km (Ω * s0 - l0 * n) / l0) := by
-  exact GeneticTakeoverProof.oligomer_rate_antitone hΩ hct hl0 hKm hstock
+/-- The stock-limited birth rate is nonnegative and nonincreasing. Births are
+suppressed at the last feasible count, including when the stock is not a multiple of `l0`. -/
+theorem oligomer_rate_antitone {Ω ct s0 l0 Km : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct) (hs0 : 0 ≤ s0)
+    (hl0 : 0 < l0) (hKm : 0 < Km) :
+    (∀ n, 0 ≤ oligomerBirth Ω ct s0 l0 Km n) ∧ Antitone (oligomerBirth Ω ct s0 l0 Km) := by
+  exact GeneticTakeoverProof.oligomer_rate_antitone hΩ hct hs0 hl0 hKm
+
+/-- For births `oligomerBirth` and recycling deaths at rate `γ n`, there exists a
+normalized nonnegative law supported on the feasible counts. Its adjacent stationary fluxes
+balance and the law is log-concave, including its zero extension above the capacity. -/
+theorem oligomer_stationary_law {Ω ct s0 l0 Km γ : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct)
+    (hs0 : 0 ≤ s0) (hl0 : 0 < l0) (hKm : 0 < Km) (hγ : 0 < γ) :
+    let N := ⌊Ω * s0 / l0⌋₊
+    let birth := oligomerBirth Ω ct s0 l0 Km
+    ∃ μ : ℕ → ℝ, (∀ n, 0 ≤ μ n) ∧ (∀ n, N < n → μ n = 0) ∧
+      (∑ n ∈ Finset.range (N + 1), μ n) = 1 ∧
+      (∀ n, μ n * birth n = μ (n + 1) * (γ * (n + 1))) ∧
+      (∀ n, μ n * μ (n + 2) ≤ μ (n + 1) ^ 2) := by
+  exact GeneticTakeoverProof.oligomer_stationary_law hΩ hct hs0 hl0 hKm hγ
 
 end GeneticTakeover

@@ -16,8 +16,9 @@ laws; its sharpness and the neutral-mutant critical fidelity `(19 - √241)/6`; 
 exact throughput windows for `σ = 3/2, 2, ≥ 3, ∞` and their absence for `σ = 1`; the rate
 comparisons of junk takeover, the seeding root and the finite-length error threshold; the
 monotonicity of the abortion rates; `C_K` as the unique solution of the comparison chain's
-Dirichlet problem, the comparison bound and its limits; the quasispecies share and the duplex
-rates; the starvation, sequestration and window statements at the level of their formulas.
+Dirichlet problem, the interior comparison and finite-horizon hitting bound; the quasispecies share and the duplex
+rates; the starvation, sequestration and window formulas; and a normalized, log-concave law
+that balances every birth and death edge of the finite-stock oligomer chain.
 
 Not formalized (conventional derivations in the manuscript): that the stochastic and fluid models
 reduce to these formulas (the exact decomposition and its long-template limit, the time change
@@ -157,6 +158,18 @@ noncomputable def rateDuplex (ν q pok perr : ℝ) : ℝ :=
 
 /-- Activity of a free stock `m` with Michaelis constant `Km`. -/
 noncomputable def activity (Km m : ℝ) : ℝ := m / (m + Km)
+
+/-- Probability of hitting `K` within a finite jump budget, from its absorbing boundary
+values and the nearest-neighbour first-step recursion on `1,…,K−1`. -/
+noncomputable def fixationBy (K : ℕ) (p : ℕ → ℝ) : ℕ → ℕ → ℝ
+  | 0, n => if n = K then 1 else 0
+  | t + 1, n => if n = K then 1 else if 0 < n ∧ n < K then
+      p n * fixationBy K p t (n + 1) + (1 - p n) * fixationBy K p t (n - 1) else 0
+
+/-- With one oligomer using `l0` units, the uncapped birth formula applies below the last
+feasible count. Counts above the capacity are outside the chain and have zero birth rate. -/
+noncomputable def oligomerBirth (Ω ct s0 l0 Km : ℝ) (n : ℕ) : ℝ :=
+  if n < ⌊Ω * s0 / l0⌋₊ then Ω * ct * activity Km (Ω * s0 - l0 * n) / l0 else 0
 
 /-- Template-to-compartment speed ratio under selective activity, `c = 2ℓ + p`. -/
 noncomputable def nuSel (ν₀ b c ω : ℝ) : ℝ := ν₀ * (ω * (b - c)) / (b * ω - c)
@@ -406,10 +419,19 @@ theorem dirichlet_value {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 
   sorry
 
 /-- Finite-`K` ceiling: a birth–death chain whose up-probabilities are at most those of the
-comparison chain reaches `K` from `1` with probability at most `C_K(q)`. -/
+comparison chain on `0 < n < K` reaches `K` from `1` with probability at most `C_K(q)`. -/
 theorem dominated_le_ceiling {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 ≤ K) {p : ℕ → ℝ}
-    (hp0 : ∀ n, 0 ≤ p n) (hp : ∀ n, p n ≤ upProb K q n) (hp1 : ∀ n, p n < 1)
+    (hp0 : ∀ n, 0 < n → n < K → 0 ≤ p n)
+    (hp : ∀ n, 0 < n → n < K → p n ≤ upProb K q n)
     {g : ℕ → ℝ} (g0 : g 0 = 0) (gK : g K = 1) (hg : Harmonic K p g) : g 1 ≤ ceiling K q := by
+  sorry
+
+/-- Eventual fixation from one master is bounded by `C_K(q)`. The hitting probability is
+the supremum of finite-horizon first-step iterates, with absorption at zero and at capacity. -/
+theorem fixation_sup_le_ceiling {K : ℕ} {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1) (hK : 1 ≤ K)
+    {p : ℕ → ℝ} (hp0 : ∀ n, 0 < n → n < K → 0 ≤ p n)
+    (hp : ∀ n, 0 < n → n < K → p n ≤ upProb K q n) :
+    (⨆ t : ℕ, fixationBy K p t 1) ≤ ceiling K q := by
   sorry
 
 /-- Finite-`K` ceiling: `C_2(q) = q`. -/
@@ -561,16 +583,30 @@ theorem finite_aborts {n Mtot : ℕ} (len : ℕ → ℕ) (hlen : ∀ i ∈ Finse
   sorry
 
 /-- Concentration: a birth–death stationary law with nonincreasing birth rates is log-concave. -/
-theorem stationary_logConcave {μ lam : ℕ → ℝ} {γ : ℝ} (hγ : 0 < γ) (hμ : ∀ n, 0 < μ n)
+theorem stationary_logConcave {μ lam : ℕ → ℝ} {γ : ℝ} (hγ : 0 < γ) (hμ : ∀ n, 0 ≤ μ n)
     (hlam : Antitone lam) (hlam0 : ∀ n, 0 ≤ lam n)
     (hbal : ∀ n, μ (n + 1) = μ n * lam n / (γ * (n + 1))) (n : ℕ) :
     μ n * μ (n + 2) ≤ μ (n + 1) ^ 2 := by
   sorry
 
-/-- Concentration: the oligomer birth rate is nonincreasing in the oligomer number. -/
-theorem oligomer_rate_antitone {Ω ct s0 l0 Km : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct) (hl0 : 0 < l0)
-    (hKm : 0 < Km) (hstock : ∀ n : ℕ, 0 ≤ Ω * s0 - l0 * n) :
-    Antitone (fun n : ℕ => Ω * ct * activity Km (Ω * s0 - l0 * n) / l0) := by
+/-- The stock-limited birth rate is nonnegative and nonincreasing. Births are
+suppressed at the last feasible count, including when the stock is not a multiple of `l0`. -/
+theorem oligomer_rate_antitone {Ω ct s0 l0 Km : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct) (hs0 : 0 ≤ s0)
+    (hl0 : 0 < l0) (hKm : 0 < Km) :
+    (∀ n, 0 ≤ oligomerBirth Ω ct s0 l0 Km n) ∧ Antitone (oligomerBirth Ω ct s0 l0 Km) := by
+  sorry
+
+/-- For births `oligomerBirth` and recycling deaths at rate `γ n`, there exists a
+normalized nonnegative law supported on the feasible counts. Its adjacent stationary fluxes
+balance and the law is log-concave, including its zero extension above the capacity. -/
+theorem oligomer_stationary_law {Ω ct s0 l0 Km γ : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct)
+    (hs0 : 0 ≤ s0) (hl0 : 0 < l0) (hKm : 0 < Km) (hγ : 0 < γ) :
+    let N := ⌊Ω * s0 / l0⌋₊
+    let birth := oligomerBirth Ω ct s0 l0 Km
+    ∃ μ : ℕ → ℝ, (∀ n, 0 ≤ μ n) ∧ (∀ n, N < n → μ n = 0) ∧
+      (∑ n ∈ Finset.range (N + 1), μ n) = 1 ∧
+      (∀ n, μ n * birth n = μ (n + 1) * (γ * (n + 1))) ∧
+      (∀ n, μ n * μ (n + 2) ≤ μ (n + 1) ^ 2) := by
   sorry
 
 end GeneticTakeover

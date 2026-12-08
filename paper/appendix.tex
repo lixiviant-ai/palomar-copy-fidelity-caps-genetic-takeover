@@ -454,10 +454,13 @@ templates are gone or $m=0$, and in the uniform topology $m=0$ sets every rate t
 
 \paragraph{Proof of Proposition~\ref{prop:conc}.}
 The oligomer number $n$ jumps up at rate $\lambda(n)$ and down at rate $\gamma n$, so it is a
-birth--death chain on $\{0,\dots,\lfloor\Omega s_0/l_0\rfloor\}$ and detailed balance gives the
-ratio. Since $m=\Omega s_0-l_0n$ decreases in $n$ and $\omega$ increases in $m$, $\lambda(n)$ is
-decreasing (\lean{oligomer_rate_antitone}), so $\log\pi(n+1)-\log\pi(n)$ is decreasing and $\pi$
-is log-concave (\lean{stationary_logConcave}). Put $u=n/\Omega$
+birth--death chain on $\{0,\dots,N\}$ with zero birth rate at $N$. Set $w_0=1$ and
+$w_{n+1}=w_n\lambda(n)/(\gamma(n+1))$. Normalizing by $\sum_{j=0}^N w_j\ge1$
+gives a probability law with equal forward and reverse flux on each edge, hence stationarity.
+The birth rate is nonincreasing as free stock falls, while $\gamma(n+1)$ increases.
+Multiplying the consecutive balance equations gives
+$\pi(n)\pi(n+2)\le\pi(n+1)^2$, including when a weight vanishes
+(\lean{oligomer_stationary_law}). For the positive-rate volume limit, put $u=n/\Omega$
 and $\hat\omega(z)=z/(z+\kappa)$, so that $\omega(m)=\hat\omega(m/\Omega)$. Summing the ratios,
 \[
  \log\pi(\lfloor\Omega u\rfloor)=\Omega\,\mathcal F(u)+O(\log\Omega),\qquad
@@ -548,7 +551,7 @@ Thm~\ref{thm:abort} & \lean{Phi_existsUnique}, \lean{xM_lt_of_lt}, \lean{xU_lt_o
 \lean{abortion_full}, \lean{junk_wins_neutral}, \lean{master_beats_junk_full},
 \lean{master_beats_junk_upward}, \lean{alpha_eff_ge} & Abortion\\
 Thm~\ref{thm:ceiling} & \lean{dirichlet_exists}, \lean{dirichlet_value};
-\lean{dominated_le_ceiling}, \lean{ceiling_two}, \lean{ceiling_le_pow}, \lean{tendsto_ceiling} &
+\lean{dominated_le_ceiling}, \lean{fixation_sup_le_ceiling}, \lean{ceiling_two}, \lean{ceiling_le_pow}, \lean{tendsto_ceiling} &
 Main; Ceiling\\
 Thm~\ref{thm:share} & \lean{tendsto_share}, \lean{share_of_ratio}, \lean{rateU_lt_rateM_iff},
 \lean{share_bounds} & Reactor\\
@@ -562,7 +565,7 @@ Thm~\ref{thm:washout} & \lean{Jseq_renewal}, \lean{Jseq_pos}, \lean{Jseq_lt},
 Thm~\ref{thm:dilemma} & \lean{abortion_window} & Stock\\
 Prop.~\ref{prop:biomass} & \lean{no_starvation_of_surplus},
 \lean{division_needs_template_surplus}, \lean{finite_aborts} & Stock\\
-Prop.~\ref{prop:conc} & \lean{stationary_logConcave}, \lean{oligomer_rate_antitone} & Stock\\
+Prop.~\ref{prop:conc} & \lean{oligomer_rate_antitone}, \lean{stationary_logConcave}, \lean{oligomer_stationary_law} & Stock\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -574,6 +577,6 @@ of the reactor with a birth--death chain and the equality case in Theorem~\ref{t
 (Appendix~D); the finite-$k$ share formula; the time change in Theorem~\ref{thm:clock}(i), the
 persistence of the ray and the contrast thresholds; the renewal-reward theorem and the
 mean-field balance (Appendix~F); the almost-sure statements of
-Proposition~\ref{prop:biomass}(iii); detailed balance and the exponential concentration in
+Proposition~\ref{prop:biomass}(iii); the exponential concentration in
 Proposition~\ref{prop:conc} (Appendix~G); and all numerical evidence. Every formal theorem
 depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.

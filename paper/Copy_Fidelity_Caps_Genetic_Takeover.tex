@@ -628,8 +628,10 @@ $\prod_{i\le j}\frac{i}{K-i}=\binom{K-1}{j}^{-1}$. Appendix~D.
 
 \formal{Lean: $C_K(q)$ is the value at $1$ of a solution of the comparison chain's Dirichlet
 problem, and of every solution (\lean{dirichlet_exists}, \lean{dirichlet_value}); every
-birth--death chain whose up-probabilities are at most those of the comparison chain reaches $K$
-before $0$ from $1$ with probability at most $C_K(q)$ (\lean{dominated_le_ceiling});
+birth--death chain whose up-probabilities at $0<n<K$ are at most those of the comparison chain reaches $K$
+before $0$ from $1$ with probability at most $C_K(q)$. Lean bounds both a harmonic
+hitting function (\lean{dominated_le_ceiling}) and the supremum of the finite-horizon
+hitting probabilities (\lean{fixation_sup_le_ceiling});
 $C_2(q)=q$, the power bound and the three limits (\lean{ceiling_two}, \lean{ceiling_le_pow},
 \lean{tendsto_ceiling}). Conventional: the comparison of the reactor's master count, which is
 not itself a birth--death chain, with the comparison chain (a supermartingale and optional
@@ -905,16 +907,20 @@ rate $\Omega\tilde c\,\omega(m)$ and each recycled at rate $\gamma$, the oligome
 birth--death chain.
 
 \begin{proposition}[Concentration of the stock]\label{prop:conc}
-With the other masses held at their means, the stationary law of the oligomer number satisfies
-$\pi(n+1)/\pi(n)=\lambda(n)/(\gamma(n+1))$ with $\lambda(n)=\Omega\tilde c\,
-\omega(\Omega s_0-l_0n)/l_0$. It is log-concave, and $m/\Omega$ concentrates at the mean-field
+Hold the other masses at their means and set $N=\lfloor\Omega s_0/l_0\rfloor$.
+On $\{0,\ldots,N\}$, births have rate $\lambda(n)=\Omega\tilde c\,
+\omega(\Omega s_0-l_0n)/l_0$ for $n<N$ and $\lambda(N)=0$. Deaths have rate $\gamma n$.
+For $\Omega,l_0,K_m,\gamma>0$ and $s_0,\tilde c\ge0$, there is a normalized stationary law
+with $\pi(n)\lambda(n)=\pi(n+1)\gamma(n+1)$ on each edge. It is log-concave.
+In the positive-rate volume scaling, $m/\Omega$ concentrates at the mean-field
 value $m^*/\Omega$: for $\gamma\ne\gamma_\crit$ the stationary probability that $m$ lies on the
 other side of $m_\crit$ from $m^*$ decays exponentially in $\Omega$.
 \end{proposition}
 
-\formal{Lean: the birth rate $\lambda(n)$ is nonincreasing (\lean{oligomer_rate_antitone}), and
-a law with this ratio is log-concave (\lean{stationary_logConcave}). Conventional: detailed
-balance and the exponential concentration.}
+\formal{Lean constructs the normalized law, proves detailed balance and log-concavity
+(\lean{oligomer_stationary_law}), and checks that the capped birth rate is nonincreasing
+(\lean{oligomer_rate_antitone}). Exponential concentration in the volume limit is a
+conventional argument in Appendix~G.}
 
 At $\gamma=1.1\gamma_\crit$ the probability of washout is $0.37$, $0.24$, $0.082$ and $0.0028$ at
 $\Omega=25$, $100$, $400$ and $1600$, and at $0.9\gamma_\crit$ the probability of escaping it

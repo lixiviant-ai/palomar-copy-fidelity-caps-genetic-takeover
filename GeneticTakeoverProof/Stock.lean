@@ -278,7 +278,7 @@ theorem finite_aborts {n Mtot : ℕ} (len : ℕ → ℕ) (hlen : ∀ i ∈ Finse
 
 /-- Proposition (concentration): the stationary law of a birth–death chain whose ratio
 `π(n+1)/π(n) = λ(n)/(γ(n+1))` has `λ` nonincreasing is log-concave. -/
-theorem stationary_logConcave {μ lam : ℕ → ℝ} {γ : ℝ} (hγ : 0 < γ) (hμ : ∀ n, 0 < μ n)
+theorem stationary_logConcave {μ lam : ℕ → ℝ} {γ : ℝ} (hγ : 0 < γ) (hμ : ∀ n, 0 ≤ μ n)
     (hlam : Antitone lam) (hlam0 : ∀ n, 0 ≤ lam n)
     (hbal : ∀ n, μ (n + 1) = μ n * lam n / (γ * (n + 1))) (n : ℕ) :
     μ n * μ (n + 2) ≤ μ (n + 1) ^ 2 := by
@@ -293,23 +293,80 @@ theorem stationary_logConcave {μ lam : ℕ → ℝ} {γ : ℝ} (hγ : 0 < γ) (
   calc μ n * (μ (n + 1) * lam (n + 1) / (γ * ((n + 1 : ℕ) + 1)))
       = μ n * μ (n + 1) * (lam (n + 1) / (γ * ((n + 1 : ℕ) + 1))) := by ring
     _ ≤ μ n * μ (n + 1) * (lam n / (γ * (n + 1))) :=
-        mul_le_mul_of_nonneg_left hr (mul_nonneg (hμ n).le (hμ (n + 1)).le)
+        mul_le_mul_of_nonneg_left hr (mul_nonneg (hμ n) (hμ (n + 1)))
     _ = μ (n + 1) * (μ n * lam n / (γ * (n + 1))) := by ring
     _ = μ (n + 1) ^ 2 := by rw [← h1]; ring
 
-/-- The oligomer birth rate `λ(n) = Ω c̃ ω(Ω s₀ - l₀ n)/l₀` is nonincreasing in `n`. -/
-theorem oligomer_rate_antitone {Ω ct s0 l0 Km : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct) (hl0 : 0 < l0)
-    (hKm : 0 < Km) (hstock : ∀ n : ℕ, 0 ≤ Ω * s0 - l0 * n) :
-    Antitone (fun n : ℕ => Ω * ct * activity Km (Ω * s0 - l0 * n) / l0) := by
+/-- The stock-limited birth rate is nonnegative and nonincreasing. Births are
+suppressed at the last feasible count, including when the stock is not a multiple of `l0`. -/
+theorem oligomer_rate_antitone {Ω ct s0 l0 Km : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct) (hs0 : 0 ≤ s0)
+    (hl0 : 0 < l0) (hKm : 0 < Km) :
+    (∀ n, 0 ≤ oligomerBirth Ω ct s0 l0 Km n) ∧ Antitone (oligomerBirth Ω ct s0 l0 Km) := by
+  have stock {n : ℕ} (hn : n < ⌊Ω * s0 / l0⌋₊) : 0 ≤ Ω * s0 - l0 * n := by
+    have hf := Nat.floor_le (div_nonneg (mul_nonneg hΩ.le hs0) hl0.le)
+    have hn' : (n : ℝ) ≤ (⌊Ω * s0 / l0⌋₊ : ℝ) := by exact_mod_cast hn.le
+    have h := (le_div_iff₀ hl0).mp (hn'.trans hf)
+    nlinarith
+  have nonneg (n : ℕ) : 0 ≤ oligomerBirth Ω ct s0 l0 Km n := by
+    unfold oligomerBirth
+    split_ifs with hn
+    · exact div_nonneg (mul_nonneg (mul_nonneg hΩ.le hct)
+        (div_nonneg (stock hn) (by linarith [stock hn]))) hl0.le
+    · exact le_rfl
+  refine ⟨nonneg, ?_⟩
   intro m n hmn
-  have hmn' : (m : ℝ) ≤ n := by exact_mod_cast hmn
-  have hx := hstock n
-  have hy := hstock m
-  have hle : Ω * s0 - l0 * n ≤ Ω * s0 - l0 * m := by nlinarith
-  have hact : activity Km (Ω * s0 - l0 * n) ≤ activity Km (Ω * s0 - l0 * m) := by
+  by_cases hn : n < ⌊Ω * s0 / l0⌋₊
+  · have hm := lt_of_le_of_lt hmn hn
+    simp only [oligomerBirth, if_pos hn, if_pos hm]
+    apply div_le_div_of_nonneg_right _ hl0.le
+    apply mul_le_mul_of_nonneg_left _ (mul_nonneg hΩ.le hct)
+    have hmn' : (m : ℝ) ≤ n := by exact_mod_cast hmn
+    have hle : Ω * s0 - l0 * n ≤ Ω * s0 - l0 * m := by nlinarith
     unfold activity
-    rw [div_le_div_iff₀ (by linarith) (by linarith)]; nlinarith
-  apply div_le_div_of_nonneg_right _ hl0.le
-  exact mul_le_mul_of_nonneg_left hact (by positivity)
+    rw [div_le_div_iff₀ (by linarith [stock hn]) (by linarith [stock hm])]
+    nlinarith [mul_nonneg (sub_nonneg.mpr hle) hKm.le]
+  · simpa only [oligomerBirth, if_neg hn] using (nonneg m)
+
+/-- For births `oligomerBirth` and recycling deaths at rate `γ n`, there exists a
+normalized nonnegative law supported on the feasible counts. Its adjacent stationary fluxes
+balance and the law is log-concave, including its zero extension above the capacity. -/
+theorem oligomer_stationary_law {Ω ct s0 l0 Km γ : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct)
+    (hs0 : 0 ≤ s0) (hl0 : 0 < l0) (hKm : 0 < Km) (hγ : 0 < γ) :
+    let N := ⌊Ω * s0 / l0⌋₊
+    let birth := oligomerBirth Ω ct s0 l0 Km
+    ∃ μ : ℕ → ℝ, (∀ n, 0 ≤ μ n) ∧ (∀ n, N < n → μ n = 0) ∧
+      (∑ n ∈ Finset.range (N + 1), μ n) = 1 ∧
+      (∀ n, μ n * birth n = μ (n + 1) * (γ * (n + 1))) ∧
+      (∀ n, μ n * μ (n + 2) ≤ μ (n + 1) ^ 2) := by
+  let N := ⌊Ω * s0 / l0⌋₊
+  let birth := oligomerBirth Ω ct s0 l0 Km
+  obtain ⟨hb, hmono⟩ := oligomer_rate_antitone hΩ hct hs0 hl0 hKm
+  let w := fun n : ℕ => ∏ i ∈ Finset.range n, birth i / (γ * (i + 1))
+  let Z := ∑ n ∈ Finset.range (N + 1), w n
+  have hw (n : ℕ) : 0 ≤ w n := Finset.prod_nonneg fun i _ =>
+    div_nonneg (hb i) (by positivity)
+  have step (n : ℕ) : w (n + 1) = w n * (birth n / (γ * (n + 1))) :=
+    Finset.prod_range_succ _ n
+  have hZ : 0 < Z := Finset.sum_pos' (fun n _ => hw n)
+    ⟨0, Finset.mem_range.mpr (by omega), by simp [w]⟩
+  let μ := fun n => w n / Z
+  have hμ n : 0 ≤ μ n := div_nonneg (hw n) hZ.le
+  have rec (n : ℕ) : μ (n + 1) = μ n * birth n / (γ * (n + 1)) := by
+    dsimp only [μ]
+    rw [step]
+    ring
+  refine ⟨μ, hμ, ?_, ?_, ?_, stationary_logConcave hγ hμ hmono hb rec⟩
+  · intro n hn
+    cases n with
+    | zero => omega
+    | succ j =>
+      have hj : ¬ j < N := by omega
+      have hz : birth j = 0 := if_neg hj
+      rw [rec, hz, mul_zero, zero_div]
+  · change (∑ n ∈ Finset.range (N + 1), w n / Z) = 1
+    rw [← Finset.sum_div]
+    exact div_self hZ.ne'
+  · intro n
+    rw [rec, div_mul_cancel₀ _ (by positivity)]
 
 end GeneticTakeoverProof
