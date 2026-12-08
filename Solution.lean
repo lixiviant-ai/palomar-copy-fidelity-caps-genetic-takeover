@@ -440,4 +440,30 @@ theorem oligomer_stationary_law {Ω ct s0 l0 Km γ : ℝ} (hΩ : 0 < Ω) (hct : 
       (∀ n, μ n * μ (n + 2) ≤ μ (n + 1) ^ 2) := by
   exact GeneticTakeoverProof.oligomer_stationary_law hΩ hct hs0 hl0 hKm hγ
 
+/-- For an equilibrium oligomer density u below the washout cutoff c, bound the
+stationary mass at and above c for every volume. The free-stock cutoff is s − l c. -/
+theorem oligomer_washout_tail {Ω ct s l κ γ u c : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct)
+    (hl : 0 < l) (hκ : 0 < κ) (hγ : 0 < γ) (hu : 0 < u) (hfree : 0 ≤ s - l * u)
+    (heq : ct * activity κ (s - l * u) = l * (γ * u)) (hc : u < c)
+    (μ : ℕ → ℝ) (hμ : ∀ n, 0 ≤ μ n)
+    (hnorm : ∑ n ∈ Finset.range (⌊Ω * s / l⌋₊ + 1), μ n = 1)
+    (hbal : ∀ n, μ n * oligomerBirth Ω ct s l (Ω * κ) n = μ (n + 1) * (γ * (n + 1))) :
+    let h := (u + c) / 2
+    (∑ n ∈ (Finset.range (⌊Ω * s / l⌋₊ + 1)).filter (fun n : ℕ => Ω * c ≤ (n : ℝ)), μ n)
+      ≤ (u / h) ^ ⌊Ω * (c - h)⌋₊ := by
+  exact GeneticTakeoverProof.oligomer_washout_tail hΩ hct hl hκ hγ hu hfree heq hc μ hμ hnorm hbal
+
+/-- For an equilibrium oligomer density u above the cutoff c, bound the stationary
+mass at and below c, the escape side of the free-stock threshold s − l c. -/
+theorem oligomer_escape_tail {Ω ct s l κ γ u c : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct)
+    (hl : 0 < l) (hκ : 0 < κ) (hγ : 0 < γ) (hu : 0 < u) (hfree : 0 ≤ s - l * u)
+    (heq : ct * activity κ (s - l * u) = l * (γ * u)) (hc0 : 0 ≤ c) (hc : c < u)
+    (μ : ℕ → ℝ) (hμ : ∀ n, 0 ≤ μ n)
+    (hnorm : ∑ n ∈ Finset.range (⌊Ω * s / l⌋₊ + 1), μ n = 1)
+    (hbal : ∀ n, μ n * oligomerBirth Ω ct s l (Ω * κ) n = μ (n + 1) * (γ * (n + 1))) :
+    let h := (u + c) / 2
+    (∑ n ∈ (Finset.range (⌊Ω * s / l⌋₊ + 1)).filter (fun n : ℕ => (n : ℝ) ≤ Ω * c), μ n)
+      ≤ (h / u) ^ ⌊Ω * (h - c)⌋₊ := by
+  exact GeneticTakeoverProof.oligomer_escape_tail hΩ hct hl hκ hγ hu hfree heq hc0 hc μ hμ hnorm hbal
+
 end GeneticTakeover

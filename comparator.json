@@ -74,7 +74,9 @@
     "GeneticTakeover.finite_aborts",
     "GeneticTakeover.stationary_logConcave",
     "GeneticTakeover.oligomer_rate_antitone",
-    "GeneticTakeover.oligomer_stationary_law"
+    "GeneticTakeover.oligomer_stationary_law",
+    "GeneticTakeover.oligomer_washout_tail",
+    "GeneticTakeover.oligomer_escape_tail"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -18,12 +18,13 @@ comparisons of junk takeover, the seeding root and the finite-length error thres
 monotonicity of the abortion rates; `C_K` as the unique solution of the comparison chain's
 Dirichlet problem, the interior comparison and finite-horizon hitting bound; the quasispecies share and the duplex
 rates; the starvation, sequestration and window formulas; and a normalized, log-concave law
-that balances every birth and death edge of the finite-stock oligomer chain.
+that balances every birth and death edge of the finite-stock oligomer chain. The stationary
+probability on the far side of a fixed washout threshold has explicit exponential bounds in volume.
 
 Not formalized (conventional derivations in the manuscript): that the stochastic and fluid models
 reduce to these formulas (the exact decomposition and its long-template limit, the time change
 and renewal limits, the branching approximations, the supermartingale comparison for the full
-reactor, the mean-field and large-volume limits).
+reactor, the mean-field reductions and the integral expression for the large-volume rate).
 -/
 
 @[expose] public section
@@ -607,6 +608,32 @@ theorem oligomer_stationary_law {Ω ct s0 l0 Km γ : ℝ} (hΩ : 0 < Ω) (hct : 
       (∑ n ∈ Finset.range (N + 1), μ n) = 1 ∧
       (∀ n, μ n * birth n = μ (n + 1) * (γ * (n + 1))) ∧
       (∀ n, μ n * μ (n + 2) ≤ μ (n + 1) ^ 2) := by
+  sorry
+
+/-- For an equilibrium oligomer density u below the washout cutoff c, bound the
+stationary mass at and above c for every volume. The free-stock cutoff is s − l c. -/
+theorem oligomer_washout_tail {Ω ct s l κ γ u c : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct)
+    (hl : 0 < l) (hκ : 0 < κ) (hγ : 0 < γ) (hu : 0 < u) (hfree : 0 ≤ s - l * u)
+    (heq : ct * activity κ (s - l * u) = l * (γ * u)) (hc : u < c)
+    (μ : ℕ → ℝ) (hμ : ∀ n, 0 ≤ μ n)
+    (hnorm : ∑ n ∈ Finset.range (⌊Ω * s / l⌋₊ + 1), μ n = 1)
+    (hbal : ∀ n, μ n * oligomerBirth Ω ct s l (Ω * κ) n = μ (n + 1) * (γ * (n + 1))) :
+    let h := (u + c) / 2
+    (∑ n ∈ (Finset.range (⌊Ω * s / l⌋₊ + 1)).filter (fun n : ℕ => Ω * c ≤ (n : ℝ)), μ n)
+      ≤ (u / h) ^ ⌊Ω * (c - h)⌋₊ := by
+  sorry
+
+/-- For an equilibrium oligomer density u above the cutoff c, bound the stationary
+mass at and below c, the escape side of the free-stock threshold s − l c. -/
+theorem oligomer_escape_tail {Ω ct s l κ γ u c : ℝ} (hΩ : 0 < Ω) (hct : 0 ≤ ct)
+    (hl : 0 < l) (hκ : 0 < κ) (hγ : 0 < γ) (hu : 0 < u) (hfree : 0 ≤ s - l * u)
+    (heq : ct * activity κ (s - l * u) = l * (γ * u)) (hc0 : 0 ≤ c) (hc : c < u)
+    (μ : ℕ → ℝ) (hμ : ∀ n, 0 ≤ μ n)
+    (hnorm : ∑ n ∈ Finset.range (⌊Ω * s / l⌋₊ + 1), μ n = 1)
+    (hbal : ∀ n, μ n * oligomerBirth Ω ct s l (Ω * κ) n = μ (n + 1) * (γ * (n + 1))) :
+    let h := (u + c) / 2
+    (∑ n ∈ (Finset.range (⌊Ω * s / l⌋₊ + 1)).filter (fun n : ℕ => (n : ℝ) ≤ Ω * c), μ n)
+      ≤ (h / u) ^ ⌊Ω * (h - c)⌋₊ := by
   sorry
 
 end GeneticTakeover

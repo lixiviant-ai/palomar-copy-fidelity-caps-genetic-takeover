@@ -460,8 +460,20 @@ gives a probability law with equal forward and reverse flux on each edge, hence 
 The birth rate is nonincreasing as free stock falls, while $\gamma(n+1)$ increases.
 Multiplying the consecutive balance equations gives
 $\pi(n)\pi(n+2)\le\pi(n+1)^2$, including when a weight vanishes
-(\lean{oligomer_stationary_law}). For the positive-rate volume limit, put $u=n/\Omega$
-and $\hat\omega(z)=z/(z+\kappa)$, so that $\omega(m)=\hat\omega(m/\Omega)$. Summing the ratios,
+(\lean{oligomer_stationary_law}).
+
+For the finite-volume bounds put $\hat\omega(z)=z/(z+\kappa)$, and take $u^*>0$ with
+$s_0-l_0u^*\ge0$ and $\tilde c\,\hat\omega(s_0-l_0u^*)=\gamma l_0u^*$.
+If $u^*<c$, each step above $\Omega h$ has birth rate at most $\Omega\gamma u^*$
+and forward-edge death rate at least $\Omega\gamma h$. Detailed balance gives
+$\pi(n)\le(u^*/h)^d\pi(n-d)$ whenever $n\ge\Omega c$. If $0\le c<u^*$,
+every step ending at or below $\Omega h$ has birth rate at least $\Omega\gamma u^*$
+and death rate at most $\Omega\gamma h$. Thus $\pi(n)\le(h/u^*)^d\pi(n+d)$
+whenever $n\le\Omega c$. In either direction the translated counts are distinct and
+feasible, so their total mass is at most one. At fixed densities off the threshold the
+base is below one and $d$ grows linearly with volume.
+
+For the integral estimate put $u=n/\Omega$. Summing the logarithms of the balance ratios,
 \[
  \log\pi(\lfloor\Omega u\rfloor)=\Omega\,\mathcal F(u)+O(\log\Omega),\qquad
  \mathcal F(u)=\int_0^u\log\frac{\tilde c\,\hat\omega(s_0-l_0u')}{\gamma\,l_0u'}\,du' ,
@@ -565,7 +577,7 @@ Thm~\ref{thm:washout} & \lean{Jseq_renewal}, \lean{Jseq_pos}, \lean{Jseq_lt},
 Thm~\ref{thm:dilemma} & \lean{abortion_window} & Stock\\
 Prop.~\ref{prop:biomass} & \lean{no_starvation_of_surplus},
 \lean{division_needs_template_surplus}, \lean{finite_aborts} & Stock\\
-Prop.~\ref{prop:conc} & \lean{oligomer_rate_antitone}, \lean{stationary_logConcave}, \lean{oligomer_stationary_law} & Stock\\
+Prop.~\ref{prop:conc} & \lean{oligomer_rate_antitone}, \lean{stationary_logConcave}, \lean{oligomer_stationary_law}, \lean{oligomer_washout_tail}, \lean{oligomer_escape_tail} & Stock, Concentration\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -577,6 +589,6 @@ of the reactor with a birth--death chain and the equality case in Theorem~\ref{t
 (Appendix~D); the finite-$k$ share formula; the time change in Theorem~\ref{thm:clock}(i), the
 persistence of the ray and the contrast thresholds; the renewal-reward theorem and the
 mean-field balance (Appendix~F); the almost-sure statements of
-Proposition~\ref{prop:biomass}(iii); the exponential concentration in
+Proposition~\ref{prop:biomass}(iii); the integral rate estimate for
 Proposition~\ref{prop:conc} (Appendix~G); and all numerical evidence. Every formal theorem
 depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.

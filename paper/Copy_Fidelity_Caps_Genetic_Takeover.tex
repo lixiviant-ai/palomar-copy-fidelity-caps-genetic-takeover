@@ -268,7 +268,7 @@ $\gamma_\rec=0$ & Lean\\
 Prop.~\ref{prop:biomass} & surplus $k+m_\crit=o(kM)$ suffices at $K=2$; finite aborts &
 $\gamma_\rec=0$ stops all copying & Lean, part\\
 Prop.~\ref{prop:conc} & explicit log-concave stationary stock; exponential concentration &
-other masses at their means & Lean, part\\\bottomrule
+other masses at their means & Lean\\\bottomrule
 \end{tabularx}
 \caption{Master summary. ``Lean'' means that every assertion the statement makes about the
 formulas of Sections~\ref{sec:two}--\ref{sec:stock} is checked in Lean~4 (Section~\ref{sec:formal});
@@ -915,12 +915,23 @@ with $\pi(n)\lambda(n)=\pi(n+1)\gamma(n+1)$ on each edge. It is log-concave.
 In the positive-rate volume scaling, $m/\Omega$ concentrates at the mean-field
 value $m^*/\Omega$: for $\gamma\ne\gamma_\crit$ the stationary probability that $m$ lies on the
 other side of $m_\crit$ from $m^*$ decays exponentially in $\Omega$.
+Writing $u^*>0$ for the equilibrium oligomer density and $c=(s_0-m_\crit/\Omega)/l_0\ge0$
+for the cutoff, put $h=(u^*+c)/2$ and $d=\lfloor\Omega|c-u^*|/2\rfloor$. For every volume,
+\[
+ \begin{aligned}
+ u^*<c &: \quad \Pr_\pi(n/\Omega\ge c)\le (u^*/h)^d,\\
+ c<u^* &: \quad \Pr_\pi(n/\Omega\le c)\le (h/u^*)^d .
+ \end{aligned}
+\]
+The first event is washout and the second is escape, in each case counting equality at the cutoff.
+These are stationary probabilities at one observation.
 \end{proposition}
 
 \formal{Lean constructs the normalized law, proves detailed balance and log-concavity
 (\lean{oligomer_stationary_law}), and checks that the capped birth rate is nonincreasing
-(\lean{oligomer_rate_antitone}). Exponential concentration in the volume limit is a
-conventional argument in Appendix~G.}
+(\lean{oligomer_rate_antitone}). The finite-volume bounds are
+\lean{oligomer_washout_tail} and \lean{oligomer_escape_tail}. Appendix~G also gives a
+conventional estimate using an integral rate function.}
 
 At $\gamma=1.1\gamma_\crit$ the probability of washout is $0.37$, $0.24$, $0.082$ and $0.0028$ at
 $\Omega=25$, $100$, $400$ and $1600$, and at $0.9\gamma_\crit$ the probability of escaping it
@@ -1117,8 +1128,7 @@ conventional part, and Appendix~H collects them.
 What is formalized is every formula-level assertion. What is not is the passage from the
 stochastic and fluid models to these formulas: the exact decomposition and its long-template
 limit, the time change and renewal limits, the branching approximation, the comparison of the
-reactor with a birth--death chain, the renewal-reward theorem and the mean-field and large-volume
-limits. These are the conventional proofs of the appendix; the simulations of the paper test them
+reactor with a birth--death chain, the renewal-reward theorem, the mean-field reductions and the integral rate in Appendix~G. These are the conventional proofs of the appendix; the simulations of the paper test them
 numerically but do not prove them. They have not been independently checked or peer reviewed.
 
 \paragraph{Availability.} The statements, proofs and Comparator configuration are in the

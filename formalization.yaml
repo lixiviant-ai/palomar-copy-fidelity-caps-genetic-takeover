@@ -21,7 +21,10 @@ project:
     erroneous copies changes growth rates and how much monomer those copies
     sequester. For a finite stock with births blocked at capacity and linear
     recycling, Lean constructs a normalized stationary law and proves detailed
-    balance and log-concavity. The paper derives the formulas from the stochastic and fluid
+    balance and log-concavity. With other masses fixed, a threshold separated from the
+    equilibrium density has an explicit exponentially small stationary probability on
+    its opposite side as reactor volume grows. This bounds washout on the surviving
+    side and escape on the washout side. The paper derives the formulas from the stochastic and fluid
     models.
   authors:
     - "Michael Mislan"
@@ -83,7 +86,8 @@ status:
     of the comparison chain's Dirichlet problem, the comparison bound for any
     dominated birth-death chain and the supremum of its finite-horizon hitting probabilities, C_2 = q, the power bound and the limits),
     Theorems 9 and 10 for long templates, Theorem 11, Theorem 12, Theorem 13,
-    Proposition 14 and the normalized detailed-balance law and log-concavity in Proposition 15. Not
+    Proposition 14 and the normalized detailed-balance law, log-concavity and finite-volume exponential
+    washout and escape bounds in Proposition 15. Not
     formalized (conventional derivations, marked as such in the paper):
     Proposition 1 (the exact decomposition of the two-position race into the
     laws); the long-template limit of the decomposition; Theorem 5 (time
@@ -92,7 +96,7 @@ status:
     from the reactor to the embedded birth-death chain in Theorem 8; Theorem
     7(iv), which is a rearrangement of the formalized rates; the finite-k share
     formula of Theorem 9; the mean-field and large-volume limits behind
-    Theorems 12 and 13 and the exponential concentration in Proposition 15;
+    Theorems 12 and 13 and the sharper integral rate in Appendix G;
     and all numerical values quoted from simulations.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -108,7 +112,7 @@ automation:
         The agent derived the closed forms, found the rational window
         certificates by exact search, wrote the Lean proofs, and compiled them
         with Lean and Mathlib. Codex revised the interior-state comparison and proved
-        the stationary-law result for the finite-stock oligomer chain.
+        the stationary-law result and finite-volume tail bounds for the finite-stock oligomer chain.
       cost:
         wall_time: "not tracked"
         spend_usd: "subscription-based"
@@ -135,6 +139,8 @@ fidelity:
     through its Dirichlet problem, and the comparison theorem through
     dominated up-probabilities at the interior counts only. The reduced finite-stock
     oligomer process has explicit birth and death rates and a normalized detailed-balance law.
+    The exponential bounds apply to stationary mass across the threshold with other masses fixed.
+    They give no time-to-washout estimate.
     Long-template laws are defined by their series
     in throughput x and the value y of a copy; the paper's notation
     Psi_*^infinity is psiU, Psi_prot^infinity is psiP and Xi^infinity is race.
@@ -517,5 +523,15 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "For Ω, l₀, Kₘ, γ > 0 and s₀, c̃ ≥ 0, births stop at N = floor(Ωs₀/l₀) and deaths occur at rate γn. There exists a normalized nonnegative law supported on 0 through N, with equal adjacent stationary fluxes and μ(n)μ(n+2) ≤ μ(n+1)²."
+    - source: "Manuscript, Proposition 15 and Appendix G"
+      lean: "GeneticTakeover.oligomer_washout_tail"
+      module: "Solution"
+      status: "proved"
+      note: "If 0 < u < c, the mass at n ≥ Ωc is at most (u/h) to the power floor(Ω(c−h)). Here h=(u+c)/2, u solves the density balance with nonnegative free stock, and c is the count-density cutoff corresponding to free density s−lc. The law is nonnegative, normalized on feasible counts and satisfies the displayed edge balances. Volume, length, recycling and scaled activity constant are positive and influx is nonnegative."
+    - source: "Manuscript, Proposition 15 and Appendix G"
+      lean: "GeneticTakeover.oligomer_escape_tail"
+      module: "Solution"
+      status: "proved"
+      note: "If 0 ≤ c < u and u > 0, the mass at n ≤ Ωc is at most (h/u) to the power floor(Ω(h−c)). Here h=(u+c)/2, u solves the density balance with nonnegative free stock, and c is the count-density cutoff corresponding to free density s−lc. The law is nonnegative, normalized on feasible counts and satisfies the displayed edge balances. Volume, length, recycling and scaled activity constant are positive and influx is nonnegative."
 acknowledgements: >-
   Built on Lean 4 and Mathlib.
